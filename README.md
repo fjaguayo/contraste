@@ -28,16 +28,17 @@ Contraste es y será gratis. No hay tienda, ni suscripción, ni pagos: se descar
 
 ### 1. Descargarla de GitHub
 
-1. Entra en la página del proyecto en GitHub y abre **Releases** (a la derecha).
-2. Descarga `contraste.zip` de la última versión. También vale **Code → Download ZIP**.
-3. Descomprímelo en una carpeta que no vayas a borrar (por ejemplo `Documentos/Contraste`). El navegador la usa siempre desde ahí.
+1. Entra en [la página de versiones](https://github.com/fjaguayo/contraste/releases/latest). Si llegas desde la portada del proyecto, el enlace **Releases** está en la columna de la derecha, debajo de "About" (no está en Settings).
+2. En **Assets**, descarga `contraste-X.Y.Z.zip`. También vale **Code → Download ZIP** en la portada.
+3. Descomprímelo (en Windows: clic derecho → **Extraer todo**) en una carpeta que no vayas a borrar, por ejemplo `Documentos\Contraste`. El navegador la usa siempre desde ahí: si la borras, la extensión deja de funcionar.
 
 ### 2. Cargarla en el navegador
 
 **Chrome, Edge, Brave u Opera**
-1. Abre `chrome://extensions` (en Edge, `edge://extensions`).
-2. Activa **Modo de desarrollador** (arriba a la derecha).
-3. Pulsa **Cargar descomprimida** y elige la carpeta.
+1. Escribe `chrome://extensions` en la barra de direcciones (en Edge, `edge://extensions`).
+2. Activa **Modo de desarrollador** (en Chrome arriba a la derecha, en Edge en la columna izquierda).
+3. Pulsa **Cargar descomprimida** y elige la carpeta que contiene `manifest.json`. Si eliges la carpeta de fuera, Chrome dice que falta el manifiesto: entra un nivel más.
+4. Fija el icono: pulsa la pieza de puzle de la barra y la chincheta junto a Contraste.
 
 Chrome puede mostrar de vez en cuando un aviso sobre extensiones en modo desarrollador. Es normal en extensiones instaladas fuera de la tienda: pulsa **Mantener**.
 
@@ -47,18 +48,34 @@ Chrome puede mostrar de vez en cuando un aviso sobre extensiones en modo desarro
 
 ### 3. Aceptar el permiso de consulta
 
-Al instalarla se abre la página de opciones. Marca la casilla que permite enviar las palabras clave del titular a los servicios externos. Sin ese permiso no puede consultar nada fuera de tu navegador.
+Al instalarla se abre sola la página de opciones. Marca la casilla que permite enviar las palabras clave del titular a los servicios externos. Sin ese permiso no puede consultar nada fuera de tu navegador.
+
+![Página de opciones de Contraste](docs/img/opciones.png)
 
 ### 4. Añadir tu clave de Google Fact Check (obligatorio)
 
-Es gratuita y no pide tarjeta: la API de Fact Check no cobra por este uso. Se tarda unos dos minutos:
+Es gratuita y no pide tarjeta: la API de Fact Check no cobra por este uso. Se tarda unos cinco minutos.
 
-1. Entra en [Google Cloud Console](https://console.cloud.google.com/apis/library/factchecktools.googleapis.com) con tu cuenta de Google. Si te lo pide, crea un proyecto (cualquier nombre vale).
-2. Pulsa **Habilitar** en **Fact Check Tools API**.
-3. Ve a [Credenciales](https://console.cloud.google.com/apis/credentials) → **Crear credenciales** → **Clave de API**.
-4. Copia la clave, pégala en las opciones de Contraste, pulsa **Probar clave** y después **Guardar**.
+**a) Habilita la API.** Abre [Fact Check Tools API en Google Cloud](https://console.cloud.google.com/apis/library/factchecktools.googleapis.com) con tu cuenta de Google. Si te lo pide, crea un proyecto (cualquier nombre vale). Pulsa **Habilitar**.
 
-Si más adelante quieres volver a las opciones: clic derecho en el icono de Contraste → **Opciones**.
+**b) Crea la clave.** Abre [Credenciales](https://console.cloud.google.com/apis/credentials), comprueba que arriba está seleccionado el mismo proyecto y pulsa **+ Crear credenciales → Clave de API**.
+
+> Si te aparece una pantalla que pregunta "¿Qué API estás usando?" y "¿A qué datos quieres acceder?" (datos de los usuarios / datos de aplicaciones), es el asistente equivocado: crea OAuth o cuentas de servicio, que aquí no sirven. Pulsa **Cancelar** y elige directamente **Clave de API**.
+>
+> ![Asistente que NO hay que usar](docs/img/google-asistente-no.png)
+
+**c) Configúrala** en el formulario de la clave:
+
+- **Nombre:** el que quieras, por ejemplo "Contraste".
+- **Restricciones de API:** marca solo **Fact Check Tools API**. Así, si alguien viera tu clave, no podría usarla para nada más. Si no aparece en la lista, es que no hiciste el paso a).
+- **Restricciones de aplicaciones:** déjalo en **Ninguno**. Con "Sitios web" la extensión no funciona, porque las consultas salen del propio navegador y no de una web.
+- El aviso azul sobre "cuenta de servicio" se refiere a Gemini y Agent Platform. Ignóralo.
+
+![Formulario de la clave de API](docs/img/google-crear-clave.png)
+
+**d) Pégala en Contraste.** Pulsa **Crear**, copia la clave (empieza por `AIza`), pégala en las opciones de Contraste y pulsa **Probar clave** y después **Guardar**. Si recién creada da error, espera unos minutos: tarda un poco en activarse.
+
+Para volver a las opciones más adelante: clic derecho en el icono de Contraste → **Opciones**.
 
 ### Actualizar
 
@@ -72,6 +89,20 @@ Abajo a la derecha aparece una pastilla con el porcentaje. Al pulsarla se abre e
 2. **Frases que conviene revisar**: el texto de la noticia que muestra señales de estar alterado, resaltado, con la explicación de por qué (un verificador desmintió algo parecido, cita a "expertos" sin nombre, da cifras sin fuente, usa fórmulas de bulo…). El botón **Ver en la noticia** las marca en amarillo dentro de la propia página.
 3. **Fuentes de la información**: las verificaciones publicadas, otros medios que cuentan lo mismo, contexto de Wikipedia y enlaces para buscarlo tú.
 4. **El aviso sobre la fiabilidad de Contraste**, al final.
+
+![Panel con frases resaltadas](docs/img/panel.png)
+
+## Problemas frecuentes
+
+**No encuentro Releases.** No está en Settings. En la portada del repositorio (pestaña **Code**) está en la columna derecha. O usa el enlace directo: https://github.com/fjaguayo/contraste/releases/latest
+
+**Chrome dice "Falta el archivo de manifiesto".** Has elegido la carpeta de fuera. Elige la que contiene `manifest.json`.
+
+**"Probar clave" da error.** Revisa que la Fact Check Tools API está habilitada en el mismo proyecto que la clave, que la restricción de aplicaciones está en "Ninguno" y que no has copiado espacios. Una clave recién creada puede tardar unos minutos.
+
+**No sale el indicador en una noticia.** Recarga la página. Contraste solo aparece en páginas que parecen artículos (con titular y texto largo), no en portadas ni buscadores. También puedes pulsar el icono de la extensión para abrir el panel a mano.
+
+**Sale el aviso de "extensiones en modo desarrollador".** Es normal al instalarla desde GitHub. Pulsa **Mantener**. Cuando esté en la tienda de Chrome desaparecerá.
 
 ## Idiomas
 
