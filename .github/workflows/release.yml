@@ -21,7 +21,7 @@ jobs:
         run: node tests/scoring.test.js
       - name: Empaquetar
         run: |
-          zip -r "contraste-${GITHUB_REF_NAME#v}.zip" manifest.json src options icons LICENSE README.md PRIVACIDAD.md AVISO-LEGAL.md
+          zip -r "contraste-${GITHUB_REF_NAME#v}.zip" manifest.json _locales src options icons LICENSE README.md PRIVACIDAD.md AVISO-LEGAL.md
       - name: Adjuntar el zip a la release
         env:
           GH_TOKEN: ${{ github.token }}
