@@ -37,6 +37,12 @@
     /wake up,? (people|sheeple)/i
   ];
 
+  // ¿Aparece la palabra entera? (evita que "secret" cuente dentro de "secreto")
+  C.hasWord = function (normText, word) {
+    const w = C.normalize(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|[^a-z0-9ñ])${w}([^a-z0-9ñ]|$)`).test(normText);
+  };
+
   C.normalize = function (s) {
     return String(s || '')
       .toLowerCase()
@@ -75,7 +81,7 @@
     const words = full.split(/\s+/).filter((w) => w.length > 1);
     const wordCount = words.length || 1;
 
-    const sensational = SENSATIONAL.filter((w) => norm.includes(C.normalize(w)));
+    const sensational = SENSATIONAL.filter((w) => C.hasWord(norm, w));
     const manipulation = MANIPULATION_PATTERNS.filter((re) => re.test(full)).map((re) =>
       re.source.replace(/\\s\?|\\s|[\\()?|^$]/g, ' ').replace(/\s+/g, ' ').trim()
     );
@@ -173,7 +179,8 @@
       const stat = t.match(STAT);
       if (stat && !u.hasLink) push(2, `Da una cifra (${stat[0]}) sin enlazar de dónde sale.`);
       // 6. Tono
-      const sens = SENSATIONAL.filter((w) => C.normalize(t).includes(C.normalize(w)));
+      const nt = C.normalize(t);
+      const sens = SENSATIONAL.filter((w) => C.hasWord(nt, w));
       if (sens.length) push(2, `Lenguaje sensacionalista: ${sens.slice(0, 3).join(', ')}.`);
       const caps = t.split(/\s+/).filter((w) => w.length > 3 && /^[A-ZÁÉÍÓÚÑ]+[!?.,]*$/.test(w)).length;
       if (caps >= 2) push(2, 'Usa MAYÚSCULAS para gritar en lugar de informar.');

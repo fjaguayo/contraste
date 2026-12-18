@@ -93,3 +93,8 @@ t('frases sospechosas: noticia sobria no marca nada', () => {
   ], []);
   assert.equal(f.length, 0, JSON.stringify(f));
 });
+
+t('palabras sensacionalistas enteras, sin duplicados', () => {
+  const L = C.analyzeLanguage('Un secreto oculto', 'Texto con un secreto.');
+  assert.ok(L.sensational.includes('secreto') && !L.sensational.includes('secret'), L.sensational.join());
+});
