@@ -109,3 +109,8 @@ t('frases sospechosas en portugués e inglés', () => {
   assert.equal(C.classifyRating('Enganoso'), 'false');
   assert.equal(C.classifyRating('Distorcido'), 'mixed');
 });
+
+t('fórmulas de bulo en inglés', () => {
+  const f = C.flagSentences('x', [{ text: 'Share this before they delete it. The media won\'t tell you about this at all.', hasLink: false }], []);
+  assert.equal(f.length, 2, JSON.stringify(f));
+});
