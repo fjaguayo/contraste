@@ -1,0 +1,11 @@
+/* Resaltado de frases dentro de la noticia (lo inyecta Contraste). */
+::highlight(contraste-sospecha) {
+  background-color: rgba(255, 213, 79, 0.6);
+  color: inherit;
+}
+.contraste-sospecha-parrafo {
+  background-color: rgba(255, 213, 79, 0.35) !important;
+  outline: 2px solid rgba(255, 179, 0, 0.6) !important;
+  outline-offset: 2px !important;
+  border-radius: 2px !important;
+}
