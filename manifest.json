@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Contraste: verificador de noticias",
-  "short_name": "Contraste",
-  "version": "0.2.0",
-  "description": "Al abrir una noticia muestra su índice de fiabilidad, las frases a revisar y fuentes para contrastarla. Libre y gratis.",
+  "name": "__MSG_ext_name__",
+  "short_name": "__MSG_ext_short__",
+  "version": "0.3.0",
+  "description": "__MSG_ext_desc__",
+  "default_locale": "es",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -11,7 +12,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Contraste: analizar esta página",
+    "default_title": "__MSG_action_title__",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png"

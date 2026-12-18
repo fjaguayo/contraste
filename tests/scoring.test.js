@@ -1,6 +1,7 @@
 const assert = require('node:assert');
 require('../src/domains.js');
 require('../src/scoring.js');
+globalThis.Contraste.MESSAGES = require("./messages-es.json"); //globalThis.Contraste; C0.MESSAGES = require('./messages-es.json');
 const C = globalThis.Contraste;
 
 const base = { isHttps: true, hasAuthor: true, hasDate: true, publishedAt: Date.now(), outboundDomains: 4 };
@@ -97,4 +98,14 @@ t('frases sospechosas: noticia sobria no marca nada', () => {
 t('palabras sensacionalistas enteras, sin duplicados', () => {
   const L = C.analyzeLanguage('Un secreto oculto', 'Texto con un secreto.');
   assert.ok(L.sensational.includes('secreto') && !L.sensational.includes('secret'), L.sensational.join());
+});
+
+t('frases sospechosas en portugués e inglés', () => {
+  const pt = C.flagSentences('URGENTE', [{ text: 'Segundo especialistas, 80% dos vacinados tiveram efeitos graves. Compartilhe antes que apaguem!', hasLink: false }], []);
+  assert.ok(pt.length >= 2, JSON.stringify(pt));
+  const en = C.flagSentences('News', [{ text: 'Experts say 90% of doctors already know this secret cure. Share this before it is deleted!!', hasLink: false }], []);
+  assert.ok(en.length >= 1 && en[0].severity >= 5, JSON.stringify(en));
+  assert.equal(C.classifyRating('Falso'), 'false');
+  assert.equal(C.classifyRating('Enganoso'), 'false');
+  assert.equal(C.classifyRating('Distorcido'), 'mixed');
 });

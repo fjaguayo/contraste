@@ -3,8 +3,24 @@
 (function (root) {
   const C = (root.Contraste = root.Contraste || {});
 
+  // Textos traducidos: usa _locales/<idioma>/messages.json del navegador.
+  // En Node (tests) usa C.MESSAGES, cargado desde tests/messages-es.json.
+  C.t = function (key, ...subs) {
+    const flat = subs.flat().map(String);
+    const i18n = root.chrome && root.chrome.i18n;
+    if (i18n && i18n.getMessage) {
+      const m = i18n.getMessage(key, flat);
+      if (m) return m;
+    }
+    const e = C.MESSAGES && C.MESSAGES[key];
+    if (e) return e.message.replace(/\$(\d)/g, (_, n) => (flat[n - 1] != null ? flat[n - 1] : ''));
+    return key;
+  };
+  const t = C.t;
+
   const STOPWORDS = new Set((
     'a al algo algunas algunos ante antes como con contra cual cuando de del desde donde durante e el ella ellas ellos en entre era es esa esas ese eso esos esta estas este esto estos fue fueron ha han hasta hay la las le les lo los mas más me mi muy no nos o os otra otro para pero por porque que qué se sea segun según ser si sí sin sobre su sus tambien también tras tu un una uno unos y ya ante tiene tienen dice dicen así aunque cómo este esta este nuevo nueva años año hoy ayer mañana tras será sido están está estar hace hacer puede pueden '
+    + 'ao aos das dos na nas no nos num numa um uma umas uns pela pelo pelas pelos ele ela eles elas isso isto aquilo mais mas ou seu sua seus suas foi ser são está estão tem têm diz dizem após sobre até também já quando onde como porque novo nova anos ano hoje ontem '
     + 'the a an and or but of to in on at for with by from as is are was were be been being it its this that these those he she they we you i his her their our your not no yes will would can could should has have had do does did after before over under about into than then there here what which who whom how why when where new says said year years today just more most also out up down'
   ).split(/\s+/));
 
@@ -14,7 +30,9 @@
     'alarmante', 'terrorífico', 'urgente', 'exclusiva', 'milagro', 'milagrosa',
     'secreto', 'oculto', 'oculta', 'prohibido', 'censurado', 'censurada',
     'shocking', 'outrageous', 'unbelievable', 'bombshell', 'miracle', 'secret',
-    'banned', 'censored', 'exposed', 'destroys', 'humiliates', 'humilla', 'destroza'
+    'banned', 'censored', 'exposed', 'destroys', 'humiliates', 'humilla', 'destroza',
+    'chocante', 'escândalo', 'inacreditável', 'bombástico', 'alarmante', 'urgente', 'milagre', 'milagrosa',
+    'segredo', 'proibido', 'censurado', 'censurada', 'exclusivo', 'humilha', 'destrói'
   ];
 
   const MANIPULATION_PATTERNS = [
@@ -34,7 +52,14 @@
     /(they|media) (don'?t|doesn'?t) want you to know/i,
     /share (this )?before (it'?s|they) (deleted|removed|censor)/i,
     /mainstream media (won'?t|refuses)/i,
-    /wake up,? (people|sheeple)/i
+    /wake up,? (people|sheeple)/i,
+    /voc[eê] n[aã]o vai acreditar/i,
+    /o que (eles )?n[aã]o querem que voc[eê] saiba/i,
+    /(a m[ií]dia|a imprensa|ningu[eé]m) n[aã]o (te )?(mostra|conta|fala)/i,
+    /compartilhe (antes que|j[aá])/i,
+    /antes que (apaguem|censurem|tirem do ar)/i,
+    /acorda,? (brasil|povo|gente)/i,
+    /cura (definitiva|milagrosa)/i
   ];
 
   // ¿Aparece la palabra entera? (evita que "secret" cuente dentro de "secreto")
@@ -102,9 +127,9 @@
   C.classifyRating = function (rating) {
     const r = C.normalize(rating);
     if (!r) return 'unknown';
-    if (/(mostly false|mayormente falso|pants on fire|falso|falsa|false|fake|bulo|enganos|incorrect|inventad|hoax|scam|estafa|debunk|not true|no es cierto|sin pruebas|sin evidencia|no hay evidencia|manipulad|fuera de contexto|out of context|misleading|wrong|fabricated|montaje)/.test(r)) return 'false';
-    if (/(medio|parcial|mixed|half|matiz|exagerad|impreciso|needs context|falta contexto|missing context|mostly true|mayormente cierto|unproven|no verificable|discutible)/.test(r)) return 'mixed';
-    if (/(verdadero|verdad|cierto|correct|true|accurate|real|confirmad)/.test(r)) return 'true';
+    if (/(mostly false|mayormente falso|pants on fire|falso|falsa|false|fake|bulo|enganos|incorrect|inventad|hoax|scam|estafa|debunk|not true|no es cierto|sin pruebas|sin evidencia|no hay evidencia|manipulad|fuera de contexto|out of context|misleading|wrong|fabricated|montaje|falsa|boato|enganoso|fora de contexto|sem provas|nao e verdade)/.test(r)) return 'false';
+    if (/(medio|parcial|mixed|half|matiz|exagerad|impreciso|needs context|falta contexto|missing context|mostly true|mayormente cierto|unproven|no verificable|discutible|exagerado|impreciso|distorcido|sem contexto|insustentavel)/.test(r)) return 'mixed';
+    if (/(verdadero|verdad|cierto|correct|true|accurate|real|confirmad|verdadeiro)/.test(r)) return 'true';
     return 'unknown';
   };
 
@@ -124,9 +149,9 @@
 
   // ---------- Frases que pueden estar alteradas ----------
 
-  const VAGUE_SOURCE = /\b(seg[uú]n (algunos |varios |los )?(expertos|fuentes|cient[ií]ficos|estudios|m[eé]dicos)|fuentes (cercanas|consultadas|an[oó]nimas|de toda solvencia)|se (dice|rumorea|comenta|sabe) que|dicen que|hay quien (dice|asegura)|expertos (aseguran|afirman|advierten)|un estudio (revela|demuestra)|estudios (demuestran|revelan)|cient[ií]ficos (confirman|demuestran|admiten)|experts (say|claim|warn)|sources say|studies (show|prove)|scientists (confirm|admit)|reportedly|it is said that)\b/i;
-  const ABSOLUTE = /\b(100\s?%|est[aá] demostrado|queda demostrado|sin ninguna duda|sin duda alguna|todos los (expertos|m[eé]dicos|cient[ií]ficos)|nadie (lo )?(sabe|cuenta)|nunca antes|jam[aá]s visto|definitivamente|absolutamente (todo|nadie)|proven fact|everyone knows|never before|without a doubt)\b/i;
-  const STAT = /(\d+(?:[.,]\d+)?\s?%|\d{1,3}(?:[.,]\d{3})+(?![.,]\d)|\d+(?:[.,]\d+)?\s?(millones|mil millones|billones|million|billion))/i;
+  const VAGUE_SOURCE = /\b(segundo (alguns |v[aá]rios )?(especialistas|fontes|cientistas|estudos|m[eé]dicos)|fontes (pr[oó]ximas|an[oô]nimas)|dizem que|especialistas (afirmam|alertam|garantem)|estudos (comprovam|mostram|revelam)|cientistas (confirmam|admitem)|seg[uú]n (algunos |varios |los )?(expertos|fuentes|cient[ií]ficos|estudios|m[eé]dicos)|fuentes (cercanas|consultadas|an[oó]nimas|de toda solvencia)|se (dice|rumorea|comenta|sabe) que|dicen que|hay quien (dice|asegura)|expertos (aseguran|afirman|advierten)|un estudio (revela|demuestra)|estudios (demuestran|revelan)|cient[ií]ficos (confirman|demuestran|admiten)|experts (say|claim|warn)|sources say|studies (show|prove)|scientists (confirm|admit)|reportedly|it is said that)\b/i;
+  const ABSOLUTE = /\b(est[aá] (provado|comprovado)|sem nenhuma d[uú]vida|todos os (especialistas|m[eé]dicos|cientistas)|nunca antes|100\s?%|est[aá] demostrado|queda demostrado|sin ninguna duda|sin duda alguna|todos los (expertos|m[eé]dicos|cient[ií]ficos)|nadie (lo )?(sabe|cuenta)|nunca antes|jam[aá]s visto|definitivamente|absolutamente (todo|nadie)|proven fact|everyone knows|never before|without a doubt)\b/i;
+  const STAT = /(\d+(?:[.,]\d+)?\s?%|\d{1,3}(?:[.,]\d{3})+(?![.,]\d)|\d+(?:[.,]\d+)?\s?(millones|mil millones|billones|million|billion|milh[õo]es|bilh[õo]es))/i;
 
   C.splitSentences = function (text) {
     return String(text || '')
@@ -144,13 +169,13 @@
     const items = [];
     const checks = (factChecks || []).filter((f) => f.verdict === 'false' || f.verdict === 'mixed');
     const units = [{ text: title, hasLink: false, para: -1 }].concat(
-      (paragraphs || []).flatMap((p, i) => C.splitSentences(p.text).map((t) => ({ text: t, hasLink: !!p.hasLink, para: i })))
+      (paragraphs || []).flatMap((p, i) => C.splitSentences(p.text).map((txt) => ({ text: txt, hasLink: !!p.hasLink, para: i })))
     );
     const seen = new Set();
     for (const u of units) {
-      const t = String(u.text || '').trim();
-      if (!t || seen.has(t)) continue;
-      seen.add(t);
+      const txt = String(u.text || '').trim();
+      if (!txt || seen.has(txt)) continue;
+      seen.add(txt);
       const reasons = [];
       let sev = 0;
       const push = (n, text, url) => { sev += n; reasons.push({ text, url: url || null, strong: n >= 5 }); };
@@ -158,35 +183,35 @@
       // 1. ¿Coincide con algo que un verificador ya ha calificado?
       let best = null;
       for (const f of checks) {
-        const o = C.overlap(t, f.text);
+        const o = C.overlap(txt, f.text);
         if (o >= 0.5 && (!best || o > best.o)) best = { f, o };
       }
       if (best) {
         const f = best.f;
         push(f.verdict === 'false' ? 10 : 6,
-          `${f.publisher || 'Un verificador'} calificó como «${f.rating || 'dudosa'}» una afirmación muy parecida.`, f.url);
+          t('rs_check', f.publisher || t('rs_check_publisher'), f.rating || t('rs_check_rating')), f.url);
       }
       // 2. Fórmulas de bulo
-      const manip = MANIPULATION_PATTERNS.find((re) => re.test(t));
-      if (manip) push(5, 'Usa una fórmula típica de bulos: apela a la urgencia, al secreto o a que «no te lo cuentan».');
+      const manip = MANIPULATION_PATTERNS.find((re) => re.test(txt));
+      if (manip) push(5, t('rs_manip'));
       // 3. Fuente vaga
-      const vague = t.match(VAGUE_SOURCE);
-      if (vague) push(3, `Atribuye la información a alguien sin identificar («${vague[0]}»). No se puede comprobar quién lo dice.`);
+      const vague = txt.match(VAGUE_SOURCE);
+      if (vague) push(3, t('rs_vague', vague[0]));
       // 4. Afirmaciones absolutas sin enlace
-      const abs = t.match(ABSOLUTE);
-      if (abs && !u.hasLink) push(3, `Afirmación absoluta («${abs[0]}») sin ningún enlace que la respalde.`);
+      const abs = txt.match(ABSOLUTE);
+      if (abs && !u.hasLink) push(3, t('rs_abs', abs[0]));
       // 5. Cifras sin fuente
-      const stat = t.match(STAT);
-      if (stat && !u.hasLink) push(2, `Da una cifra (${stat[0]}) sin enlazar de dónde sale.`);
+      const stat = txt.match(STAT);
+      if (stat && !u.hasLink) push(2, t('rs_stat', stat[0]));
       // 6. Tono
-      const nt = C.normalize(t);
+      const nt = C.normalize(txt);
       const sens = SENSATIONAL.filter((w) => C.hasWord(nt, w));
-      if (sens.length) push(2, `Lenguaje sensacionalista: ${sens.slice(0, 3).join(', ')}.`);
-      const caps = t.split(/\s+/).filter((w) => w.length > 3 && /^[A-ZÁÉÍÓÚÑ]+[!?.,]*$/.test(w)).length;
-      if (caps >= 2) push(2, 'Usa MAYÚSCULAS para gritar en lugar de informar.');
-      if ((t.match(/!/g) || []).length >= 2) push(1, 'Exclamaciones repetidas.');
+      if (sens.length) push(2, t('rs_sens', sens.slice(0, 3).join(', ')));
+      const caps = txt.split(/\s+/).filter((w) => w.length > 3 && /^[A-ZÁÉÍÓÚÑ]+[!?.,]*$/.test(w)).length;
+      if (caps >= 2) push(2, t('rs_caps'));
+      if ((txt.match(/!/g) || []).length >= 2) push(1, t('rs_excl'));
 
-      if (sev >= 3) items.push({ text: t.length > 320 ? t.slice(0, 317) + '…' : t, para: u.para, reasons, severity: sev });
+      if (sev >= 3) items.push({ text: txt.length > 320 ? txt.slice(0, 317) + '…' : txt, para: u.para, reasons, severity: sev });
     }
     return items.sort((a, b) => b.severity - a.severity).slice(0, max);
   };
@@ -211,38 +236,38 @@
     const satire = C.matchDomain(host, C.SATIRE);
     const checker = C.matchDomain(host, C.FACTCHECKERS);
     const established = C.matchDomain(host, C.ESTABLISHED);
-    if (s.userBlocked) add('Fuente', -30, 'Has marcado este sitio como poco fiable en tus opciones.');
-    else if (satire) add('Fuente', -40, 'Es un sitio de humor: sus "noticias" son inventadas a propósito.');
-    else if (checker) add('Fuente', +20, 'Es un verificador de datos reconocido.');
-    else if (s.userTrusted) add('Fuente', +15, 'Has marcado este sitio como fiable en tus opciones.');
-    else if (established) add('Fuente', +12, 'Medio o agencia con redacción identificable y política de correcciones.');
-    else add('Fuente', 0, 'Sitio no catalogado. Eso no lo hace falso, pero conviene contrastar.');
+    if (s.userBlocked) add('grp_source', -30, t('src_user_blocked'));
+    else if (satire) add('grp_source', -40, t('src_satire'));
+    else if (checker) add('grp_source', +20, t('src_checker'));
+    else if (s.userTrusted) add('grp_source', +15, t('src_user_trusted'));
+    else if (established) add('grp_source', +12, t('src_established'));
+    else add('grp_source', 0, t('src_unknown'));
 
-    if (s.isHttps === false) add('Fuente', -5, 'La página no usa conexión segura (https).');
+    if (s.isHttps === false) add('grp_source', -5, t('src_no_https'));
 
     // 2. Transparencia
-    add('Transparencia', s.hasAuthor ? +6 : -6, s.hasAuthor ? 'Firma un autor identificable.' : 'No aparece autor.');
-    add('Transparencia', s.hasDate ? +4 : -5, s.hasDate ? 'Tiene fecha de publicación.' : 'No tiene fecha de publicación visible.');
-    if (s.outboundDomains >= 3) add('Transparencia', +6, `Enlaza a ${s.outboundDomains} fuentes externas.`);
-    else if (s.outboundDomains >= 1) add('Transparencia', +2, `Enlaza a ${s.outboundDomains} fuente(s) externa(s).`);
-    else add('Transparencia', -4, 'No enlaza ninguna fuente externa en el cuerpo del texto.');
-    if (s.language && s.language.wordCount < 120) add('Transparencia', -3, 'Texto muy corto: poco contexto.');
+    add('grp_transparency', s.hasAuthor ? +6 : -6, t(s.hasAuthor ? 'tr_author_yes' : 'tr_author_no'));
+    add('grp_transparency', s.hasDate ? +4 : -5, t(s.hasDate ? 'tr_date_yes' : 'tr_date_no'));
+    if (s.outboundDomains >= 3) add('grp_transparency', +6, t('tr_links_many', s.outboundDomains));
+    else if (s.outboundDomains >= 1) add('grp_transparency', +2, t('tr_links_few', s.outboundDomains));
+    else add('grp_transparency', -4, t('tr_links_none'));
+    if (s.language && s.language.wordCount < 120) add('grp_transparency', -3, t('tr_short'));
 
     // 3. Lenguaje
     const L = s.language || {};
-    if (L.manipulation && L.manipulation.length) add('Lenguaje', -Math.min(20, 8 * L.manipulation.length), 'Usa fórmulas típicas de bulos ("lo que no quieren que sepas", "compártelo antes de que lo borren"...).');
-    if (L.sensational && L.sensational.length >= 2) add('Lenguaje', -Math.min(10, 2 * L.sensational.length), `Vocabulario sensacionalista: ${L.sensational.slice(0, 5).join(', ')}.`);
-    if (L.titleCaps > 0.3 || L.capsRatio > 0.05) add('Lenguaje', -6, 'Abusa de las MAYÚSCULAS.');
-    if (L.titleExclaims || L.exclamations > 4) add('Lenguaje', -4, 'Abusa de los signos de exclamación.');
-    if (!factors.some((f) => f.group === 'Lenguaje')) add('Lenguaje', +4, 'Tono informativo, sin rasgos de clickbait.');
+    if (L.manipulation && L.manipulation.length) add('grp_language', -Math.min(20, 8 * L.manipulation.length), t('lg_manip'));
+    if (L.sensational && L.sensational.length >= 2) add('grp_language', -Math.min(10, 2 * L.sensational.length), t('lg_sens', L.sensational.slice(0, 5).join(', ')));
+    if (L.titleCaps > 0.3 || L.capsRatio > 0.05) add('grp_language', -6, t('lg_caps'));
+    if (L.titleExclaims || L.exclamations > 4) add('grp_language', -4, t('lg_excl'));
+    if (!factors.some((f) => f.group === 'grp_language')) add('grp_language', +4, t('lg_clean'));
 
     // 4. Corroboración: ¿lo cuentan otros medios?
     if (s.corroboration) {
       const n = s.corroboration.count;
-      if (n >= 5) add('Corroboración', +12, `Otros ${n} medios distintos publican sobre lo mismo.`);
-      else if (n >= 2) add('Corroboración', +6, `${n} medios distintos publican sobre lo mismo.`);
-      else if (n === 1) add('Corroboración', 0, 'Solo otro medio publica sobre lo mismo.');
-      else add('Corroboración', -6, 'No hemos encontrado otros medios que cuenten esto.');
+      if (n >= 5) add('grp_corroboration', +12, t('co_many', n));
+      else if (n >= 2) add('grp_corroboration', +6, t('co_some', n));
+      else if (n === 1) add('grp_corroboration', 0, t('co_one'));
+      else add('grp_corroboration', -6, t('co_none'));
     }
 
     // 5. Verificaciones publicadas
@@ -252,10 +277,10 @@
       falseHits = relevant.filter((f) => f.verdict === 'false').length;
       const mixed = relevant.filter((f) => f.verdict === 'mixed').length;
       const truths = relevant.filter((f) => f.verdict === 'true').length;
-      if (falseHits) add('Verificaciones', -Math.min(40, 25 + 5 * (falseHits - 1)), `${falseHits} verificación(es) califican como falsa una afirmación muy parecida.`);
-      if (mixed) add('Verificaciones', -8, `${mixed} verificación(es) la califican como engañosa o sin contexto.`);
-      if (truths && !falseHits) add('Verificaciones', +8, `${truths} verificación(es) la confirman.`);
-      if (!relevant.length) add('Verificaciones', 0, 'No hay verificaciones publicadas sobre este tema.');
+      if (falseHits) add('grp_checks', -Math.min(40, 25 + 5 * (falseHits - 1)), t('fc_false', falseHits));
+      if (mixed) add('grp_checks', -8, t('fc_mixed', mixed));
+      if (truths && !falseHits) add('grp_checks', +8, t('fc_true', truths));
+      if (!relevant.length) add('grp_checks', 0, t('fc_none'));
     }
 
     factors.forEach((f) => (score += f.delta));
@@ -269,14 +294,14 @@
     const warnings = [];
     if (s.publishedAt && Date.now() - s.publishedAt > 365 * 864e5) {
       const years = Math.floor((Date.now() - s.publishedAt) / (365 * 864e5));
-      warnings.push(`Publicada hace más de ${years} año${years > 1 ? 's' : ''}. Comprueba que no se esté compartiendo como si fuera actual.`);
+      warnings.push(years > 1 ? t('warn_old_many', years) : t('warn_old_one'));
     }
-    if (satire) warnings.push('Contenido satírico: no es información real.');
+    if (satire) warnings.push(t('warn_satire'));
 
     let level, label;
-    if (final >= 70) { level = 'high'; label = 'Señales de fiabilidad sólidas'; }
-    else if (final >= 45) { level = 'mid'; label = 'Conviene contrastar'; }
-    else { level = 'low'; label = 'Precaución'; }
+    if (final >= 70) { level = 'high'; label = t('label_high'); }
+    else if (final >= 45) { level = 'mid'; label = t('label_mid'); }
+    else { level = 'low'; label = t('label_low'); }
 
     return { score: final, level, label, factors, warnings };
   };

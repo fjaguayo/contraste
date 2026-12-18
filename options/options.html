@@ -2,72 +2,72 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>Contraste · Opciones</title>
+  <title data-i18n="opt_page_title">Contraste</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <main>
     <h1>Contraste</h1>
-    <p class="lead">Un verificador de noticias libre. No recoge datos tuyos: todo se calcula en tu navegador y solo consulta servicios abiertos con las palabras clave del titular.</p>
+    <p class="lead" data-i18n="opt_lead"></p>
 
     <section class="required">
-      <h2>Paso 1 (obligatorio): tu clave de Google Fact Check</h2>
-      <p>Con ella Contraste comprueba si Maldita, Newtral, EFE Verifica, Chequeado, AFP Factual, Snopes y otros verificadores ya han desmentido la noticia que lees. Sin la clave el análisis queda incompleto. Es gratis y se tarda unos dos minutos:</p>
+      <h2 data-i18n="opt_step1_title"></h2>
+      <p data-i18n="opt_step1_text"></p>
       <ol>
-        <li>Entra en <a href="https://console.cloud.google.com/apis/library/factchecktools.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a> con tu cuenta de Google y crea un proyecto si te lo pide.</li>
-        <li>Pulsa <strong>Habilitar</strong> en “Fact Check Tools API”.</li>
-        <li>Ve a <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciales</a> → <strong>Crear credenciales</strong> → <strong>Clave de API</strong>. No hace falta tarjeta.</li>
-        <li>Copia la clave y pégala aquí:</li>
+        <li data-i18n-html="opt_li1"></li>
+        <li data-i18n-html="opt_li2"></li>
+        <li data-i18n-html="opt_li3"></li>
+        <li data-i18n="opt_li4"></li>
       </ol>
       <div class="keyrow">
         <input type="password" id="apiKey" placeholder="AIza..." autocomplete="off" spellcheck="false">
-        <button type="button" id="testKey" class="ghost">Probar clave</button>
+        <button type="button" id="testKey" class="ghost" data-i18n="opt_test"></button>
       </div>
       <p id="keyStatus" class="hint" role="status"></p>
-      <p class="hint">La clave se guarda en tu navegador y se sincroniza con tu cuenta de Chrome o Firefox. Solo se usa para consultar Google Fact Check.</p>
+      <p class="hint" data-i18n="opt_key_hint"></p>
     </section>
 
     <section>
-      <h2>Paso 2: permiso para consultar fuentes externas</h2>
-      <label><input type="checkbox" id="consent"> Permitir que Contraste envíe las palabras clave del titular a Google Fact Check, GDELT y Wikipedia (nunca la dirección de la página ni el texto)</label>
-      <label><input type="checkbox" id="useGdelt"> Buscar si otros medios cuentan lo mismo (GDELT Project)</label>
-      <label><input type="checkbox" id="useWikipedia"> Mostrar contexto de Wikipedia</label>
+      <h2 data-i18n="opt_step2_title"></h2>
+      <label><input type="checkbox" id="consent"> <span data-i18n="opt_consent"></span></label>
+      <label><input type="checkbox" id="useGdelt"> <span data-i18n="opt_gdelt"></span></label>
+      <label><input type="checkbox" id="useWikipedia"> <span data-i18n="opt_wiki"></span></label>
     </section>
 
     <section>
-      <h2>Cuándo aparece</h2>
-      <label><input type="checkbox" id="autoShow"> Mostrar el indicador automáticamente en las noticias</label>
-      <label><input type="checkbox" id="autoOpen"> Abrir el panel completo sin tener que pulsar</label>
-      <p class="hint">En cualquier página puedes pulsar el icono de Contraste en la barra del navegador para analizarla.</p>
+      <h2 data-i18n="opt_when_title"></h2>
+      <label><input type="checkbox" id="autoShow"> <span data-i18n="opt_autoshow"></span></label>
+      <label><input type="checkbox" id="autoOpen"> <span data-i18n="opt_autoopen"></span></label>
+      <p class="hint" data-i18n="opt_when_hint"></p>
     </section>
 
     <section>
-      <h2>Tus listas</h2>
+      <h2 data-i18n="opt_lists_title"></h2>
       <div class="cols">
         <div>
-          <label for="trusted">Sitios que consideras fiables</label>
-          <textarea id="trusted" rows="6" placeholder="un dominio por línea&#10;ejemplo.com"></textarea>
+          <label for="trusted" data-i18n="opt_trusted"></label>
+          <textarea id="trusted" rows="6" data-i18n-placeholder="opt_list_placeholder"></textarea>
         </div>
         <div>
-          <label for="blocked">Sitios que consideras poco fiables</label>
-          <textarea id="blocked" rows="6" placeholder="un dominio por línea&#10;bulos-ejemplo.net"></textarea>
+          <label for="blocked" data-i18n="opt_blocked"></label>
+          <textarea id="blocked" rows="6" data-i18n-placeholder="opt_list_placeholder"></textarea>
         </div>
       </div>
     </section>
 
     <div class="actions">
-      <button id="save">Guardar</button>
+      <button id="save" data-i18n="opt_save"></button>
       <span id="status" role="status"></span>
     </div>
 
     <section class="about">
-      <h2>Privacidad</h2>
-      <p>Contraste no tiene servidor propio, ni analítica, ni publicidad. Solo envía las palabras clave del titular a <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT</a>, Wikipedia y, si pones tu clave, Google Fact Check. No está afiliada a ningún medio ni verificador. Detalles en <code>PRIVACIDAD.md</code> y <code>AVISO-LEGAL.md</code>, dentro de la carpeta de la extensión.</p>
+      <h2 data-i18n="opt_privacy_title"></h2>
+      <p data-i18n-html="opt_privacy_text"></p>
     </section>
 
     <section class="about">
-      <h2>Qué significa el porcentaje</h2>
-      <p>No es un detector de verdad. Es una suma de señales que suelen acompañar a la información de calidad: quién lo publica, si hay autor y fecha, si cita fuentes, si el tono es sensacionalista, si otros medios cuentan lo mismo y si algún verificador ya lo ha desmentido. Un medio serio puede equivocarse y un blog desconocido puede acertar. Úsalo como punto de partida para leer las fuentes.</p>
+      <h2 data-i18n="opt_about_title"></h2>
+      <p data-i18n="opt_about_text"></p>
     </section>
   </main>
   <script src="options.js"></script>

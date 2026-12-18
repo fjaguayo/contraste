@@ -6,6 +6,7 @@
 
   const api = typeof browser !== 'undefined' ? browser : chrome;
   const C = globalThis.Contraste;
+  const t = C.t;
 
   const ARTICLE_TYPES = /^(NewsArticle|ReportageNewsArticle|AnalysisNewsArticle|OpinionNewsArticle|BackgroundNewsArticle|ReviewNewsArticle|Article|BlogPosting|LiveBlogPosting|Report)$/;
   const SHARE_HOSTS = /(facebook\.com\/(sharer|dialog)|twitter\.com\/(intent|share)|x\.com\/intent|wa\.me|whatsapp\.com|t\.me\/share|linkedin\.com\/share|reddit\.com\/submit|pinterest\.com\/pin|mailto:|telegram\.me\/share|news\.google\.com|flipboard\.com)/i;
@@ -271,20 +272,28 @@
     anim = requestAnimationFrame(step);
   }
 
+  // Verificadores según el idioma de la noticia.
+  const CHECKERS = {
+    es: [['Maldita.es', 'https://maldita.es/?s=%s'], ['Newtral', 'https://www.newtral.es/?s=%s'],
+      ['EFE Verifica', 'https://www.google.com/search?q=%s+site%3Averifica.efe.com'], ['Chequeado', 'https://chequeado.com/?s=%s'],
+      ['AFP Factual', 'https://www.google.com/search?q=%s+site%3Afactual.afp.com']],
+    en: [['Snopes', 'https://www.snopes.com/search/?q=%s'], ['PolitiFact', 'https://www.politifact.com/search/?q=%s'],
+      ['FactCheck.org', 'https://www.factcheck.org/search/#gsc.q=%s'], ['Full Fact', 'https://fullfact.org/search/?q=%s'],
+      ['AP Fact Check', 'https://www.google.com/search?q=%s+site%3Aapnews.com%2Fhub%2Fap-fact-check']],
+    pt: [['Lupa', 'https://www.google.com/search?q=%s+site%3Alupa.uol.com.br'], ['Aos Fatos', 'https://www.aosfatos.org/noticias/?q=%s'],
+      ['Polígrafo', 'https://poligrafo.sapo.pt/?s=%s'], ['Comprova', 'https://www.google.com/search?q=%s+site%3Aprojetocomprova.com.br'],
+      ['AFP Checamos', 'https://www.google.com/search?q=%s+site%3Achecamos.afp.com']]
+  };
+
   function searchLinks(q, lang) {
     const enc = encodeURIComponent(q);
     const items = [
-      ['Google Noticias', `https://news.google.com/search?q=${enc}&hl=${lang}`],
-      ['Verificaciones en Google', `https://toolbox.google.com/factcheck/explorer/search/${enc};hl=${lang}`],
-      ['Maldita.es', `https://maldita.es/?s=${enc}`],
-      ['Newtral', `https://www.newtral.es/?s=${enc}`],
-      ['EFE Verifica', `https://www.google.com/search?q=${enc}+site%3Averifica.efe.com`],
-      ['Chequeado', `https://chequeado.com/?s=${enc}`],
-      ['Snopes', `https://www.snopes.com/search/?q=${enc}`]
-    ];
+      [t('search_news'), `https://news.google.com/search?q=${enc}&hl=${lang}`],
+      [t('search_factcheck'), `https://toolbox.google.com/factcheck/explorer/search/${enc};hl=${lang}`]
+    ].concat((CHECKERS[lang] || CHECKERS.en).map(([n, u]) => [n, u.replace('%s', enc)]));
     const img = document.querySelector('meta[property="og:image"]');
     const imgUrl = img && img.getAttribute('content');
-    if (imgUrl) items.push(['Buscar la foto', `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(imgUrl)}`]);
+    if (imgUrl) items.push([t('search_photo'), `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(imgUrl)}`]);
     return items;
   }
 
@@ -300,12 +309,12 @@
       clearHighlights();
       shadow.append(h('button', {
         class: `pill ${r.level}`,
-        title: 'Contraste: pulsa para ver el análisis',
+        title: t('pill_title'),
         onclick: () => { state.open = true; state.shown = 0; render(); }
       },
       logo(26),
       h('span', { class: 'pct' }, `${r.score}%`),
-      h('span', { class: 'pill-label' }, state.loading ? 'Analizando…' : r.label)));
+      h('span', { class: 'pill-label' }, state.loading ? t('pill_analyzing') : r.label)));
       return;
     }
 
@@ -319,59 +328,59 @@
       'stroke-dasharray': String(RING_C), 'stroke-dashoffset': String(RING_C), transform: 'rotate(-90 64 64)' });
     const num = h('strong', { class: 'big-num' }, `${Math.round(state.shown)}%`);
     const verdict = h('div', { class: `verdict ${levelOf(state.shown)}` }, r.label);
-    const sub = state.loading ? 'Contrastando con verificadores y otros medios…'
-      : noKey ? 'Análisis incompleto: falta tu clave de Google Fact Check'
-      : state.consent === false ? 'Solo análisis local' : 'Contrastado con fuentes abiertas';
+    const sub = state.loading ? t('sub_loading')
+      : noKey ? t('sub_nokey')
+      : state.consent === false ? t('sub_local') : t('sub_done');
     const hero = h('div', { class: 'hero' },
       h('div', { class: 'gauge-wrap' },
-        svg('svg', { width: 168, height: 168, viewBox: '0 0 128 128', role: 'img', 'aria-label': `Índice de fiabilidad: ${r.score} por ciento` },
+        svg('svg', { width: 168, height: 168, viewBox: '0 0 128 128', role: 'img', 'aria-label': t('gauge_aria', r.score) },
           svg('circle', { cx: 64, cy: 64, r: RING_R, class: 'ring-bg', fill: 'none', 'stroke-width': 12 }), ringFg),
-        h('div', { class: 'gauge-num' }, num, h('span', { class: 'gauge-cap' }, 'fiabilidad'))),
+        h('div', { class: 'gauge-num' }, num, h('span', { class: 'gauge-cap' }, t('gauge_cap')))),
       verdict,
       h('div', { class: 'muted small center' }, sub));
 
     // Paso obligatorio: clave de Google Fact Check
     const setup = noKey && state.consent === true ? h('div', { class: 'setup' },
-      h('strong', {}, 'Falta un paso obligatorio'),
-      h('p', {}, 'Contraste necesita tu clave gratuita de Google Fact Check para buscar si Maldita, Newtral, EFE Verifica y otros verificadores ya han desmentido esta noticia.'),
-      h('button', { class: 'primary', onclick: openOptions }, 'Configurarla ahora (2 minutos)')) : null;
+      h('strong', {}, t('setup_title')),
+      h('p', {}, t('setup_text')),
+      h('button', { class: 'primary', onclick: openOptions }, t('setup_btn'))) : null;
 
     // 2. Frases que pueden estar alteradas
     let flaggedSection;
     if (!state.flagged.length) {
       flaggedSection = h('p', { class: 'muted' }, state.loading
-        ? 'Revisando frase por frase…'
-        : 'No hemos encontrado frases con señales de alteración. Aun así, comprueba las fuentes.');
+        ? t('flagged_loading')
+        : t('flagged_none'));
     } else {
       flaggedSection = h('ol', { class: 'flagged' }, state.flagged.map((it) => h('li', { class: `flag ${it.severity >= 10 ? 'sev-high' : it.severity >= 5 ? 'sev-mid' : 'sev-low'}` },
-        h('div', { class: 'flag-where' }, it.para === -1 ? 'Titular' : `Párrafo ${it.para + 1}`),
+        h('div', { class: 'flag-where' }, it.para === -1 ? t('where_title') : t('where_para', it.para + 1)),
         h('blockquote', {}, h('mark', {}, it.text)),
         h('ul', { class: 'why' }, it.reasons.map((re) => h('li', { class: re.strong ? 'strong' : '' },
-          re.text, re.url ? [' ', link(re.url, 'Ver verificación')] : null))),
-        h('button', { class: 'link-btn', onclick: () => highlightAll(it) }, 'Ver en la noticia'))));
+          re.text, re.url ? [' ', link(re.url, t('see_check'))] : null))),
+        h('button', { class: 'link-btn', onclick: () => highlightAll(it) }, t('see_in_page')))));
     }
 
     // 3. Fuentes
     let fcList;
-    if (state.consent !== true) fcList = h('p', { class: 'muted small' }, 'Consulta externa desactivada.');
-    else if (!fc) fcList = h('p', { class: 'muted small' }, 'Buscando verificaciones…');
-    else if (fc.skipped === 'nokey') fcList = h('p', { class: 'muted small' }, 'Pendiente de configurar la clave de Google Fact Check.');
-    else if (fc.error) fcList = h('p', { class: 'muted small' }, `No se pudo consultar (${fc.error}).`);
-    else if (!fc.items.length) fcList = h('p', { class: 'muted small' }, 'Ningún verificador ha publicado nada sobre este tema todavía.');
+    if (state.consent !== true) fcList = h('p', { class: 'muted small' }, t('fc_disabled'));
+    else if (!fc) fcList = h('p', { class: 'muted small' }, t('fc_loading'));
+    else if (fc.skipped === 'nokey') fcList = h('p', { class: 'muted small' }, t('fc_pending_key'));
+    else if (fc.error) fcList = h('p', { class: 'muted small' }, t('fc_error', fc.error));
+    else if (!fc.items.length) fcList = h('p', { class: 'muted small' }, t('fc_empty'));
     else fcList = h('ul', { class: 'cards' }, fc.items.map((it) => h('li', { class: `card v-${it.verdict}` },
-      h('div', { class: 'card-top' }, h('span', { class: 'rating' }, it.rating || 'Sin calificación'), h('span', { class: 'muted' }, it.publisher)),
+      h('div', { class: 'card-top' }, h('span', { class: 'rating' }, it.rating || t('fc_no_rating')), h('span', { class: 'muted' }, it.publisher)),
       h('div', {}, it.text),
-      it.relevance < 0.34 ? h('div', { class: 'muted small' }, 'Puede no referirse exactamente a esta noticia.') : null,
-      link(it.url, 'Leer la verificación'))));
+      it.relevance < 0.34 ? h('div', { class: 'muted small' }, t('fc_maybe_unrelated')) : null,
+      link(it.url, t('fc_read')))));
 
     let coList;
     const co = L.corroboration;
     if (state.consent !== true) coList = null;
-    else if (!co) coList = h('p', { class: 'muted small' }, 'Buscando otros medios…');
-    else if (co.skipped === 'off') coList = h('p', { class: 'muted small' }, 'Desactivado en las opciones.');
+    else if (!co) coList = h('p', { class: 'muted small' }, t('co_loading'));
+    else if (co.skipped === 'off') coList = h('p', { class: 'muted small' }, t('co_off'));
     else if (co.skipped) coList = h('p', { class: 'muted small' }, co.skipped);
-    else if (co.error) coList = h('p', { class: 'muted small' }, `No se pudo consultar GDELT (${co.error}).`);
-    else if (!co.count) coList = h('p', { class: 'muted small' }, 'No hemos encontrado esta historia en otros medios.');
+    else if (co.error) coList = h('p', { class: 'muted small' }, t('co_error', co.error));
+    else if (!co.count) coList = h('p', { class: 'muted small' }, t('co_empty'));
     else coList = h('ul', { class: 'links' }, co.sample.map((a) => h('li', {}, h('span', { class: 'domain' }, a.domain), link(a.url, a.title || a.url))));
 
     const w = L.wikipedia;
@@ -380,39 +389,39 @@
 
     const q = C.extractKeywords(d.title, 5).join(' ') || d.title;
     const sources = h('section', { class: 'sources' },
-      h('h3', {}, 'Fuentes de la información'),
-      h('h4', {}, 'Verificaciones publicadas'), fcList,
-      coList ? [h('h4', {}, 'Otros medios que lo cuentan'), coList] : null,
-      wikiList ? [h('h4', {}, 'Contexto en Wikipedia'), wikiList] : null,
-      h('h4', {}, 'Búscalo tú'),
+      h('h3', {}, t('sources_title')),
+      h('h4', {}, t('h_checks')), fcList,
+      coList ? [h('h4', {}, t('h_coverage')), coList] : null,
+      wikiList ? [h('h4', {}, t('h_wiki')), wikiList] : null,
+      h('h4', {}, t('h_search')),
       h('ul', { class: 'chips' }, searchLinks(q, d.lang).map(([t, u]) => h('li', {}, link(u, t)))),
-      h('p', { class: 'credits' }, 'Datos: ', link('https://www.gdeltproject.org/', 'GDELT Project'), ' · ',
+      h('p', { class: 'credits' }, t('credits_data') + ' ', link('https://www.gdeltproject.org/', 'GDELT Project'), ' · ',
         link('https://www.wikipedia.org/', 'Wikipedia'), ' (CC BY-SA) · ', link('https://toolbox.google.com/factcheck/explorer', 'Google Fact Check')));
 
     // Por qué este porcentaje
     const groups = {};
     r.factors.forEach((f) => (groups[f.group] = groups[f.group] || []).push(f));
     const factorList = h('div', { class: 'factors' }, Object.entries(groups).map(([g, fs]) => h('div', { class: 'group' },
-      h('h4', {}, g),
+      h('h4', {}, t(g)),
       h('ul', {}, fs.map((f) => h('li', { class: f.delta > 0 ? 'pos' : f.delta < 0 ? 'neg' : 'neu' },
         h('span', { class: 'delta' }, f.delta > 0 ? `+${f.delta}` : f.delta < 0 ? `${f.delta}` : '·'), h('span', {}, f.detail)))))));
 
     const panel = h('div', { class: 'panel', role: 'dialog', 'aria-label': 'Contraste' },
       h('header', {},
         h('div', { class: 'brand' }, logo(22), h('span', {}, 'Contraste')),
-        h('button', { class: 'close', title: 'Cerrar', 'aria-label': 'Cerrar', onclick: () => { state.open = false; render(); } }, '×')),
+        h('button', { class: 'close', title: t('close'), 'aria-label': t('close'), onclick: () => { state.open = false; render(); } }, '×')),
       hero,
       r.warnings.length ? h('div', { class: 'warnings' }, r.warnings.map((t) => h('p', {}, t))) : null,
       state.consent === null ? consentBox() : null,
       setup,
-      h('section', {}, h('h3', {}, 'Frases que conviene revisar'), flaggedSection),
+      h('section', {}, h('h3', {}, t('flagged_title')), flaggedSection),
       sources,
-      h('details', {}, h('summary', {}, 'Por qué este porcentaje'), factorList),
+      h('details', {}, h('summary', {}, t('why_title')), factorList),
       h('footer', { class: 'notice' },
-        h('strong', {}, 'Sobre la fiabilidad de Contraste'),
-        h('p', {}, 'Este porcentaje es una estimación automática a partir de señales: quién publica, si hay autor, fecha y fuentes, el tono, si otros medios lo cuentan y si un verificador lo ha desmentido. No dice si la noticia es verdad. Puede equivocarse: un medio serio puede fallar y una web pequeña acertar. Las frases marcadas no son necesariamente falsas; son las que merece la pena comprobar.'),
-        h('p', { class: 'muted small' }, 'Sin afiliación con ningún medio ni verificador · Código abierto CC0 · ',
-          h('a', { href: '#', onclick: openOptions }, 'Opciones'))));
+        h('strong', {}, t('notice_title')),
+        h('p', {}, t('notice_text')),
+        h('p', { class: 'muted small' }, t('notice_footer'),
+          h('a', { href: '#', onclick: openOptions }, t('options_link')))));
 
     shadow.append(panel);
     animateGauge(ringFg, num, verdict, r.score);
@@ -421,12 +430,12 @@
   // Aviso de privacidad la primera vez (lo exigen las tiendas antes de enviar nada a terceros).
   function consentBox() {
     return h('div', { class: 'consent' },
-      h('h3', {}, 'Antes de empezar'),
-      h('p', {}, 'Para buscar verificaciones y otras coberturas, Contraste envía las palabras clave del titular que estás leyendo (nunca la dirección de la página ni el texto) a GDELT, Wikipedia y, si pones tu clave, a Google Fact Check. No hay servidor propio, ni analítica, ni publicidad.'),
+      h('h3', {}, t('consent_title')),
+      h('p', {}, t('consent_text')),
       h('div', { class: 'consent-actions' },
-        h('button', { class: 'primary', onclick: () => setConsent(true) }, 'De acuerdo'),
-        h('button', { class: 'secondary', onclick: () => setConsent(false) }, 'Solo análisis local')),
-      h('p', { class: 'muted small' }, 'Puedes cambiarlo cuando quieras en las opciones.'));
+        h('button', { class: 'primary', onclick: () => setConsent(true) }, t('consent_yes')),
+        h('button', { class: 'secondary', onclick: () => setConsent(false) }, t('consent_no'))),
+      h('p', { class: 'muted small' }, t('consent_hint')));
   }
 
   async function setConsent(v) {

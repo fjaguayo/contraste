@@ -73,6 +73,12 @@ Abajo a la derecha aparece una pastilla con el porcentaje. Al pulsarla se abre e
 3. **Fuentes de la información**: las verificaciones publicadas, otros medios que cuentan lo mismo, contexto de Wikipedia y enlaces para buscarlo tú.
 4. **El aviso sobre la fiabilidad de Contraste**, al final.
 
+## Idiomas
+
+Contraste sale en el idioma del navegador de cada persona: **español** (por defecto), **inglés** y **portugués** (Brasil y Portugal). Además detecta frases sospechosas en los tres idiomas y, según el idioma de la noticia, propone los verificadores que toca (Maldita, Newtral o Chequeado en español; Snopes, PolitiFact o Full Fact en inglés; Lupa, Aos Fatos o Polígrafo en portugués).
+
+Para añadir otro idioma basta con copiar `_locales/es/messages.json` a `_locales/<código>/messages.json` y traducir los textos.
+
 ## Privacidad
 
 Resumen (la política completa está en `PRIVACIDAD.md` y las condiciones de uso en `AVISO-LEGAL.md`):
@@ -92,6 +98,7 @@ src/content.js        Detecta la noticia, extrae datos y pinta el panel
 src/background.js     Consultas a GDELT, Wikipedia y Google Fact Check
 src/panel.css         Estilos del panel (modo claro y oscuro)
 src/page.css          Resaltado de frases dentro de la noticia
+_locales/             Textos en cada idioma (es, en, pt_BR, pt_PT)
 PRIVACIDAD.md         Política de privacidad
 AVISO-LEGAL.md        Aviso legal y condiciones de uso
 options/              Página de opciones

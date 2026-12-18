@@ -37,7 +37,7 @@ function gdeltDate(ms) {
 async function corroborate(keywords, hostname, publishedAt) {
   const now = Date.now();
   const ref = publishedAt && publishedAt < now ? publishedAt : now;
-  if (now - ref > 85 * 864e5) return { skipped: 'Noticia de hace más de 3 meses: la búsqueda de coberturas no llega tan atrás.' };
+  if (now - ref > 85 * 864e5) return { skipped: api.i18n.getMessage('co_old_skipped') };
 
   const start = gdeltDate(Math.max(now - 89 * 864e5, ref - 4 * 864e5));
   const end = gdeltDate(Math.min(now, ref + 5 * 864e5));

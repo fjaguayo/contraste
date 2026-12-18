@@ -1,0 +1,413 @@
+{
+ "ext_name": {
+  "message": "Contraste: news checker"
+ },
+ "ext_short": {
+  "message": "Contraste"
+ },
+ "ext_desc": {
+  "message": "When you open a news story it shows a reliability score, the sentences worth checking and sources to verify it. Free and open."
+ },
+ "action_title": {
+  "message": "Contraste: analyze this page"
+ },
+ "grp_source": {
+  "message": "Source"
+ },
+ "grp_transparency": {
+  "message": "Transparency"
+ },
+ "grp_language": {
+  "message": "Language"
+ },
+ "grp_corroboration": {
+  "message": "Corroboration"
+ },
+ "grp_checks": {
+  "message": "Fact-checks"
+ },
+ "src_user_blocked": {
+  "message": "You marked this site as unreliable in your settings."
+ },
+ "src_satire": {
+  "message": "It is a humor site: its \"news\" is made up on purpose."
+ },
+ "src_checker": {
+  "message": "It is a recognized fact-checker."
+ },
+ "src_user_trusted": {
+  "message": "You marked this site as reliable in your settings."
+ },
+ "src_established": {
+  "message": "Outlet or agency with an identifiable newsroom and a corrections policy."
+ },
+ "src_unknown": {
+  "message": "Uncatalogued site. That does not make it false, but it is worth checking."
+ },
+ "src_no_https": {
+  "message": "The page does not use a secure connection (https)."
+ },
+ "tr_author_yes": {
+  "message": "Signed by an identifiable author."
+ },
+ "tr_author_no": {
+  "message": "No author shown."
+ },
+ "tr_date_yes": {
+  "message": "Has a publication date."
+ },
+ "tr_date_no": {
+  "message": "No visible publication date."
+ },
+ "tr_links_many": {
+  "message": "Links to $1 external sources."
+ },
+ "tr_links_few": {
+  "message": "Links to $1 external source(s)."
+ },
+ "tr_links_none": {
+  "message": "Does not link to any external source in the body text."
+ },
+ "tr_short": {
+  "message": "Very short text: little context."
+ },
+ "lg_manip": {
+  "message": "Uses typical hoax formulas (\"what they don't want you to know\", \"share before they delete it\"...)."
+ },
+ "lg_sens": {
+  "message": "Sensationalist vocabulary: $1."
+ },
+ "lg_caps": {
+  "message": "Overuses CAPITAL LETTERS."
+ },
+ "lg_excl": {
+  "message": "Overuses exclamation marks."
+ },
+ "lg_clean": {
+  "message": "Informative tone, no clickbait traits."
+ },
+ "co_many": {
+  "message": "$1 other outlets publish on the same story."
+ },
+ "co_some": {
+  "message": "$1 different outlets publish on the same story."
+ },
+ "co_one": {
+  "message": "Only one other outlet publishes on the same story."
+ },
+ "co_none": {
+  "message": "We found no other outlets reporting this."
+ },
+ "fc_false": {
+  "message": "$1 fact-check(s) rate a very similar claim as false."
+ },
+ "fc_mixed": {
+  "message": "$1 fact-check(s) rate it as misleading or missing context."
+ },
+ "fc_true": {
+  "message": "$1 fact-check(s) confirm it."
+ },
+ "fc_none": {
+  "message": "No published fact-checks on this topic."
+ },
+ "warn_old_one": {
+  "message": "Published more than 1 year ago. Make sure it is not being shared as if it were current."
+ },
+ "warn_old_many": {
+  "message": "Published more than $1 years ago. Make sure it is not being shared as if it were current."
+ },
+ "warn_satire": {
+  "message": "Satirical content: this is not real news."
+ },
+ "label_high": {
+  "message": "Strong reliability signals"
+ },
+ "label_mid": {
+  "message": "Worth checking"
+ },
+ "label_low": {
+  "message": "Caution"
+ },
+ "rs_check": {
+  "message": "$1 rated a very similar claim as “$2”."
+ },
+ "rs_check_publisher": {
+  "message": "A fact-checker"
+ },
+ "rs_check_rating": {
+  "message": "doubtful"
+ },
+ "rs_manip": {
+  "message": "Uses a typical hoax formula: appeals to urgency, secrecy or “they won't tell you”."
+ },
+ "rs_vague": {
+  "message": "Attributes the information to someone unnamed (“$1”). There is no way to check who says it."
+ },
+ "rs_abs": {
+  "message": "Absolute claim (“$1”) with no link to back it up."
+ },
+ "rs_stat": {
+  "message": "Gives a figure ($1) without linking where it comes from."
+ },
+ "rs_sens": {
+  "message": "Sensationalist language: $1."
+ },
+ "rs_caps": {
+  "message": "Uses CAPITAL LETTERS to shout instead of inform."
+ },
+ "rs_excl": {
+  "message": "Repeated exclamation marks."
+ },
+ "co_old_skipped": {
+  "message": "Story older than 3 months: the coverage search does not go that far back."
+ },
+ "pill_title": {
+  "message": "Contraste: click to see the analysis"
+ },
+ "pill_analyzing": {
+  "message": "Analyzing…"
+ },
+ "gauge_aria": {
+  "message": "Reliability score: $1 percent"
+ },
+ "gauge_cap": {
+  "message": "reliability"
+ },
+ "sub_loading": {
+  "message": "Checking with fact-checkers and other outlets…"
+ },
+ "sub_nokey": {
+  "message": "Incomplete analysis: your Google Fact Check key is missing"
+ },
+ "sub_local": {
+  "message": "Local analysis only"
+ },
+ "sub_done": {
+  "message": "Checked against open sources"
+ },
+ "setup_title": {
+  "message": "One required step is missing"
+ },
+ "setup_text": {
+  "message": "Contraste needs your free Google Fact Check key to find out whether fact-checkers have already debunked this story."
+ },
+ "setup_btn": {
+  "message": "Set it up now (2 minutes)"
+ },
+ "flagged_title": {
+  "message": "Sentences worth checking"
+ },
+ "flagged_loading": {
+  "message": "Checking sentence by sentence…"
+ },
+ "flagged_none": {
+  "message": "We found no sentences with signs of manipulation. Still, check the sources."
+ },
+ "where_title": {
+  "message": "Headline"
+ },
+ "where_para": {
+  "message": "Paragraph $1"
+ },
+ "see_check": {
+  "message": "See fact-check"
+ },
+ "see_in_page": {
+  "message": "Show in the article"
+ },
+ "fc_disabled": {
+  "message": "External lookups turned off."
+ },
+ "fc_loading": {
+  "message": "Looking for fact-checks…"
+ },
+ "fc_pending_key": {
+  "message": "Google Fact Check key not set up yet."
+ },
+ "fc_error": {
+  "message": "Could not check ($1)."
+ },
+ "fc_empty": {
+  "message": "No fact-checker has published anything on this topic yet."
+ },
+ "fc_no_rating": {
+  "message": "No rating"
+ },
+ "fc_maybe_unrelated": {
+  "message": "May not refer exactly to this story."
+ },
+ "fc_read": {
+  "message": "Read the fact-check"
+ },
+ "co_loading": {
+  "message": "Looking for other outlets…"
+ },
+ "co_off": {
+  "message": "Turned off in settings."
+ },
+ "co_error": {
+  "message": "Could not query GDELT ($1)."
+ },
+ "co_empty": {
+  "message": "We did not find this story in other outlets."
+ },
+ "sources_title": {
+  "message": "Sources"
+ },
+ "h_checks": {
+  "message": "Published fact-checks"
+ },
+ "h_coverage": {
+  "message": "Other outlets reporting it"
+ },
+ "h_wiki": {
+  "message": "Context on Wikipedia"
+ },
+ "h_search": {
+  "message": "Search it yourself"
+ },
+ "credits_data": {
+  "message": "Data:"
+ },
+ "search_news": {
+  "message": "Google News"
+ },
+ "search_factcheck": {
+  "message": "Google fact-checks"
+ },
+ "search_photo": {
+  "message": "Search the photo"
+ },
+ "why_title": {
+  "message": "Why this score"
+ },
+ "notice_title": {
+  "message": "About Contraste's reliability"
+ },
+ "notice_text": {
+  "message": "This score is an automatic estimate based on signals: who publishes, whether there is an author, a date and sources, the tone, whether other outlets report it and whether a fact-checker has debunked it. It does not tell you whether the story is true. It can be wrong: a serious outlet can fail and a small website can get it right. Flagged sentences are not necessarily false; they are the ones worth checking."
+ },
+ "notice_footer": {
+  "message": "Not affiliated with any outlet or fact-checker · Open source CC0 · "
+ },
+ "options_link": {
+  "message": "Settings"
+ },
+ "close": {
+  "message": "Close"
+ },
+ "consent_title": {
+  "message": "Before you start"
+ },
+ "consent_text": {
+  "message": "To look for fact-checks and other coverage, Contraste sends the keywords of the headline you are reading (never the page address or its text) to Google Fact Check, GDELT and Wikipedia. There is no server of our own, no analytics and no ads."
+ },
+ "consent_yes": {
+  "message": "OK"
+ },
+ "consent_no": {
+  "message": "Local analysis only"
+ },
+ "consent_hint": {
+  "message": "You can change this anytime in the settings."
+ },
+ "opt_page_title": {
+  "message": "Contraste · Settings"
+ },
+ "opt_lead": {
+  "message": "A free news checker. It does not collect your data: everything is computed in your browser and it only queries open services with the headline's keywords."
+ },
+ "opt_step1_title": {
+  "message": "Step 1 (required): your Google Fact Check key"
+ },
+ "opt_step1_text": {
+  "message": "With it, Contraste checks whether fact-checkers (Snopes, PolitiFact, Full Fact, AFP Fact Check, Maldita and many more) have already debunked the story you are reading. Without the key the analysis is incomplete. It is free and takes about two minutes:"
+ },
+ "opt_li1": {
+  "message": "Go to <a href=\"https://console.cloud.google.com/apis/library/factchecktools.googleapis.com\" target=\"_blank\" rel=\"noopener\">Google Cloud Console</a> with your Google account and create a project if asked."
+ },
+ "opt_li2": {
+  "message": "Click <strong>Enable</strong> on “Fact Check Tools API”."
+ },
+ "opt_li3": {
+  "message": "Go to <a href=\"https://console.cloud.google.com/apis/credentials\" target=\"_blank\" rel=\"noopener\">Credentials</a> → <strong>Create credentials</strong> → <strong>API key</strong>. No card needed."
+ },
+ "opt_li4": {
+  "message": "Copy the key and paste it here:"
+ },
+ "opt_test": {
+  "message": "Test key"
+ },
+ "opt_key_hint": {
+  "message": "The key is stored in your browser and synced with your Chrome or Firefox account. It is only used to query Google Fact Check."
+ },
+ "opt_step2_title": {
+  "message": "Step 2: permission to query external sources"
+ },
+ "opt_consent": {
+  "message": "Allow Contraste to send the headline's keywords to Google Fact Check, GDELT and Wikipedia (never the page address or its text)"
+ },
+ "opt_gdelt": {
+  "message": "Check whether other outlets report the same (GDELT Project)"
+ },
+ "opt_wiki": {
+  "message": "Show Wikipedia context"
+ },
+ "opt_when_title": {
+  "message": "When it appears"
+ },
+ "opt_autoshow": {
+  "message": "Show the indicator automatically on news stories"
+ },
+ "opt_autoopen": {
+  "message": "Open the full panel without clicking"
+ },
+ "opt_when_hint": {
+  "message": "On any page you can click the Contraste icon in the browser toolbar to analyze it."
+ },
+ "opt_lists_title": {
+  "message": "Your lists"
+ },
+ "opt_trusted": {
+  "message": "Sites you consider reliable"
+ },
+ "opt_blocked": {
+  "message": "Sites you consider unreliable"
+ },
+ "opt_list_placeholder": {
+  "message": "one domain per line"
+ },
+ "opt_save": {
+  "message": "Save"
+ },
+ "opt_saved": {
+  "message": "Saved."
+ },
+ "opt_privacy_title": {
+  "message": "Privacy"
+ },
+ "opt_privacy_text": {
+  "message": "Contraste has no server of its own, no analytics and no ads. It only sends the headline's keywords to <a href=\"https://www.gdeltproject.org/\" target=\"_blank\" rel=\"noopener\">GDELT</a>, Wikipedia and Google Fact Check. It is not affiliated with any outlet or fact-checker. Details in <code>PRIVACIDAD.md</code> and <code>AVISO-LEGAL.md</code>, inside the extension folder."
+ },
+ "opt_about_title": {
+  "message": "What the score means"
+ },
+ "opt_about_text": {
+  "message": "It is not a truth detector. It adds up signals that usually go with quality information: who publishes it, whether there is an author and a date, whether it cites sources, whether the tone is sensationalist, whether other outlets report the same and whether a fact-checker has already debunked it. A serious outlet can be wrong and an unknown blog can be right. Use it as a starting point to read the sources."
+ },
+ "key_empty": {
+  "message": "Paste your key first."
+ },
+ "key_testing": {
+  "message": "Testing…"
+ },
+ "key_ok": {
+  "message": "The key works. Click Save."
+ },
+ "key_fail": {
+  "message": "The key does not work ($1). Check that the API is enabled."
+ },
+ "key_noresp": {
+  "message": "no response"
+ }
+}

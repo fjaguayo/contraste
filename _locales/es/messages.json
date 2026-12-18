@@ -1,0 +1,413 @@
+{
+ "ext_name": {
+  "message": "Contraste: verificador de noticias"
+ },
+ "ext_short": {
+  "message": "Contraste"
+ },
+ "ext_desc": {
+  "message": "Al abrir una noticia muestra su índice de fiabilidad, las frases a revisar y fuentes para contrastarla. Libre y gratis."
+ },
+ "action_title": {
+  "message": "Contraste: analizar esta página"
+ },
+ "grp_source": {
+  "message": "Fuente"
+ },
+ "grp_transparency": {
+  "message": "Transparencia"
+ },
+ "grp_language": {
+  "message": "Lenguaje"
+ },
+ "grp_corroboration": {
+  "message": "Corroboración"
+ },
+ "grp_checks": {
+  "message": "Verificaciones"
+ },
+ "src_user_blocked": {
+  "message": "Has marcado este sitio como poco fiable en tus opciones."
+ },
+ "src_satire": {
+  "message": "Es un sitio de humor: sus \"noticias\" son inventadas a propósito."
+ },
+ "src_checker": {
+  "message": "Es un verificador de datos reconocido."
+ },
+ "src_user_trusted": {
+  "message": "Has marcado este sitio como fiable en tus opciones."
+ },
+ "src_established": {
+  "message": "Medio o agencia con redacción identificable y política de correcciones."
+ },
+ "src_unknown": {
+  "message": "Sitio no catalogado. Eso no lo hace falso, pero conviene contrastar."
+ },
+ "src_no_https": {
+  "message": "La página no usa conexión segura (https)."
+ },
+ "tr_author_yes": {
+  "message": "Firma un autor identificable."
+ },
+ "tr_author_no": {
+  "message": "No aparece autor."
+ },
+ "tr_date_yes": {
+  "message": "Tiene fecha de publicación."
+ },
+ "tr_date_no": {
+  "message": "No tiene fecha de publicación visible."
+ },
+ "tr_links_many": {
+  "message": "Enlaza a $1 fuentes externas."
+ },
+ "tr_links_few": {
+  "message": "Enlaza a $1 fuente(s) externa(s)."
+ },
+ "tr_links_none": {
+  "message": "No enlaza ninguna fuente externa en el cuerpo del texto."
+ },
+ "tr_short": {
+  "message": "Texto muy corto: poco contexto."
+ },
+ "lg_manip": {
+  "message": "Usa fórmulas típicas de bulos (\"lo que no quieren que sepas\", \"compártelo antes de que lo borren\"...)."
+ },
+ "lg_sens": {
+  "message": "Vocabulario sensacionalista: $1."
+ },
+ "lg_caps": {
+  "message": "Abusa de las MAYÚSCULAS."
+ },
+ "lg_excl": {
+  "message": "Abusa de los signos de exclamación."
+ },
+ "lg_clean": {
+  "message": "Tono informativo, sin rasgos de clickbait."
+ },
+ "co_many": {
+  "message": "Otros $1 medios distintos publican sobre lo mismo."
+ },
+ "co_some": {
+  "message": "$1 medios distintos publican sobre lo mismo."
+ },
+ "co_one": {
+  "message": "Solo otro medio publica sobre lo mismo."
+ },
+ "co_none": {
+  "message": "No hemos encontrado otros medios que cuenten esto."
+ },
+ "fc_false": {
+  "message": "$1 verificación(es) califican como falsa una afirmación muy parecida."
+ },
+ "fc_mixed": {
+  "message": "$1 verificación(es) la califican como engañosa o sin contexto."
+ },
+ "fc_true": {
+  "message": "$1 verificación(es) la confirman."
+ },
+ "fc_none": {
+  "message": "No hay verificaciones publicadas sobre este tema."
+ },
+ "warn_old_one": {
+  "message": "Publicada hace más de 1 año. Comprueba que no se esté compartiendo como si fuera actual."
+ },
+ "warn_old_many": {
+  "message": "Publicada hace más de $1 años. Comprueba que no se esté compartiendo como si fuera actual."
+ },
+ "warn_satire": {
+  "message": "Contenido satírico: no es información real."
+ },
+ "label_high": {
+  "message": "Señales de fiabilidad sólidas"
+ },
+ "label_mid": {
+  "message": "Conviene contrastar"
+ },
+ "label_low": {
+  "message": "Precaución"
+ },
+ "rs_check": {
+  "message": "$1 calificó como «$2» una afirmación muy parecida."
+ },
+ "rs_check_publisher": {
+  "message": "Un verificador"
+ },
+ "rs_check_rating": {
+  "message": "dudosa"
+ },
+ "rs_manip": {
+  "message": "Usa una fórmula típica de bulos: apela a la urgencia, al secreto o a que «no te lo cuentan»."
+ },
+ "rs_vague": {
+  "message": "Atribuye la información a alguien sin identificar («$1»). No se puede comprobar quién lo dice."
+ },
+ "rs_abs": {
+  "message": "Afirmación absoluta («$1») sin ningún enlace que la respalde."
+ },
+ "rs_stat": {
+  "message": "Da una cifra ($1) sin enlazar de dónde sale."
+ },
+ "rs_sens": {
+  "message": "Lenguaje sensacionalista: $1."
+ },
+ "rs_caps": {
+  "message": "Usa MAYÚSCULAS para gritar en lugar de informar."
+ },
+ "rs_excl": {
+  "message": "Exclamaciones repetidas."
+ },
+ "co_old_skipped": {
+  "message": "Noticia de hace más de 3 meses: la búsqueda de coberturas no llega tan atrás."
+ },
+ "pill_title": {
+  "message": "Contraste: pulsa para ver el análisis"
+ },
+ "pill_analyzing": {
+  "message": "Analizando…"
+ },
+ "gauge_aria": {
+  "message": "Índice de fiabilidad: $1 por ciento"
+ },
+ "gauge_cap": {
+  "message": "fiabilidad"
+ },
+ "sub_loading": {
+  "message": "Contrastando con verificadores y otros medios…"
+ },
+ "sub_nokey": {
+  "message": "Análisis incompleto: falta tu clave de Google Fact Check"
+ },
+ "sub_local": {
+  "message": "Solo análisis local"
+ },
+ "sub_done": {
+  "message": "Contrastado con fuentes abiertas"
+ },
+ "setup_title": {
+  "message": "Falta un paso obligatorio"
+ },
+ "setup_text": {
+  "message": "Contraste necesita tu clave gratuita de Google Fact Check para buscar si los verificadores ya han desmentido esta noticia."
+ },
+ "setup_btn": {
+  "message": "Configurarla ahora (2 minutos)"
+ },
+ "flagged_title": {
+  "message": "Frases que conviene revisar"
+ },
+ "flagged_loading": {
+  "message": "Revisando frase por frase…"
+ },
+ "flagged_none": {
+  "message": "No hemos encontrado frases con señales de alteración. Aun así, comprueba las fuentes."
+ },
+ "where_title": {
+  "message": "Titular"
+ },
+ "where_para": {
+  "message": "Párrafo $1"
+ },
+ "see_check": {
+  "message": "Ver verificación"
+ },
+ "see_in_page": {
+  "message": "Ver en la noticia"
+ },
+ "fc_disabled": {
+  "message": "Consulta externa desactivada."
+ },
+ "fc_loading": {
+  "message": "Buscando verificaciones…"
+ },
+ "fc_pending_key": {
+  "message": "Pendiente de configurar la clave de Google Fact Check."
+ },
+ "fc_error": {
+  "message": "No se pudo consultar ($1)."
+ },
+ "fc_empty": {
+  "message": "Ningún verificador ha publicado nada sobre este tema todavía."
+ },
+ "fc_no_rating": {
+  "message": "Sin calificación"
+ },
+ "fc_maybe_unrelated": {
+  "message": "Puede no referirse exactamente a esta noticia."
+ },
+ "fc_read": {
+  "message": "Leer la verificación"
+ },
+ "co_loading": {
+  "message": "Buscando otros medios…"
+ },
+ "co_off": {
+  "message": "Desactivado en las opciones."
+ },
+ "co_error": {
+  "message": "No se pudo consultar GDELT ($1)."
+ },
+ "co_empty": {
+  "message": "No hemos encontrado esta historia en otros medios."
+ },
+ "sources_title": {
+  "message": "Fuentes de la información"
+ },
+ "h_checks": {
+  "message": "Verificaciones publicadas"
+ },
+ "h_coverage": {
+  "message": "Otros medios que lo cuentan"
+ },
+ "h_wiki": {
+  "message": "Contexto en Wikipedia"
+ },
+ "h_search": {
+  "message": "Búscalo tú"
+ },
+ "credits_data": {
+  "message": "Datos:"
+ },
+ "search_news": {
+  "message": "Google Noticias"
+ },
+ "search_factcheck": {
+  "message": "Verificaciones en Google"
+ },
+ "search_photo": {
+  "message": "Buscar la foto"
+ },
+ "why_title": {
+  "message": "Por qué este porcentaje"
+ },
+ "notice_title": {
+  "message": "Sobre la fiabilidad de Contraste"
+ },
+ "notice_text": {
+  "message": "Este porcentaje es una estimación automática a partir de señales: quién publica, si hay autor, fecha y fuentes, el tono, si otros medios lo cuentan y si un verificador lo ha desmentido. No dice si la noticia es verdad. Puede equivocarse: un medio serio puede fallar y una web pequeña acertar. Las frases marcadas no son necesariamente falsas; son las que merece la pena comprobar."
+ },
+ "notice_footer": {
+  "message": "Sin afiliación con ningún medio ni verificador · Código abierto CC0 · "
+ },
+ "options_link": {
+  "message": "Opciones"
+ },
+ "close": {
+  "message": "Cerrar"
+ },
+ "consent_title": {
+  "message": "Antes de empezar"
+ },
+ "consent_text": {
+  "message": "Para buscar verificaciones y otras coberturas, Contraste envía las palabras clave del titular que estás leyendo (nunca la dirección de la página ni el texto) a Google Fact Check, GDELT y Wikipedia. No hay servidor propio, ni analítica, ni publicidad."
+ },
+ "consent_yes": {
+  "message": "De acuerdo"
+ },
+ "consent_no": {
+  "message": "Solo análisis local"
+ },
+ "consent_hint": {
+  "message": "Puedes cambiarlo cuando quieras en las opciones."
+ },
+ "opt_page_title": {
+  "message": "Contraste · Opciones"
+ },
+ "opt_lead": {
+  "message": "Un verificador de noticias libre. No recoge datos tuyos: todo se calcula en tu navegador y solo consulta servicios abiertos con las palabras clave del titular."
+ },
+ "opt_step1_title": {
+  "message": "Paso 1 (obligatorio): tu clave de Google Fact Check"
+ },
+ "opt_step1_text": {
+  "message": "Con ella Contraste comprueba si los verificadores de datos (Maldita, Newtral, EFE Verifica, Chequeado, AFP Factual, Snopes y muchos más) ya han desmentido la noticia que lees. Sin la clave el análisis queda incompleto. Es gratis y se tarda unos dos minutos:"
+ },
+ "opt_li1": {
+  "message": "Entra en <a href=\"https://console.cloud.google.com/apis/library/factchecktools.googleapis.com\" target=\"_blank\" rel=\"noopener\">Google Cloud Console</a> con tu cuenta de Google y crea un proyecto si te lo pide."
+ },
+ "opt_li2": {
+  "message": "Pulsa <strong>Habilitar</strong> en “Fact Check Tools API”."
+ },
+ "opt_li3": {
+  "message": "Ve a <a href=\"https://console.cloud.google.com/apis/credentials\" target=\"_blank\" rel=\"noopener\">Credenciales</a> → <strong>Crear credenciales</strong> → <strong>Clave de API</strong>. No hace falta tarjeta."
+ },
+ "opt_li4": {
+  "message": "Copia la clave y pégala aquí:"
+ },
+ "opt_test": {
+  "message": "Probar clave"
+ },
+ "opt_key_hint": {
+  "message": "La clave se guarda en tu navegador y se sincroniza con tu cuenta de Chrome o Firefox. Solo se usa para consultar Google Fact Check."
+ },
+ "opt_step2_title": {
+  "message": "Paso 2: permiso para consultar fuentes externas"
+ },
+ "opt_consent": {
+  "message": "Permitir que Contraste envíe las palabras clave del titular a Google Fact Check, GDELT y Wikipedia (nunca la dirección de la página ni el texto)"
+ },
+ "opt_gdelt": {
+  "message": "Buscar si otros medios cuentan lo mismo (GDELT Project)"
+ },
+ "opt_wiki": {
+  "message": "Mostrar contexto de Wikipedia"
+ },
+ "opt_when_title": {
+  "message": "Cuándo aparece"
+ },
+ "opt_autoshow": {
+  "message": "Mostrar el indicador automáticamente en las noticias"
+ },
+ "opt_autoopen": {
+  "message": "Abrir el panel completo sin tener que pulsar"
+ },
+ "opt_when_hint": {
+  "message": "En cualquier página puedes pulsar el icono de Contraste en la barra del navegador para analizarla."
+ },
+ "opt_lists_title": {
+  "message": "Tus listas"
+ },
+ "opt_trusted": {
+  "message": "Sitios que consideras fiables"
+ },
+ "opt_blocked": {
+  "message": "Sitios que consideras poco fiables"
+ },
+ "opt_list_placeholder": {
+  "message": "un dominio por línea"
+ },
+ "opt_save": {
+  "message": "Guardar"
+ },
+ "opt_saved": {
+  "message": "Guardado."
+ },
+ "opt_privacy_title": {
+  "message": "Privacidad"
+ },
+ "opt_privacy_text": {
+  "message": "Contraste no tiene servidor propio, ni analítica, ni publicidad. Solo envía las palabras clave del titular a <a href=\"https://www.gdeltproject.org/\" target=\"_blank\" rel=\"noopener\">GDELT</a>, Wikipedia y Google Fact Check. No está afiliada a ningún medio ni verificador. Detalles en <code>PRIVACIDAD.md</code> y <code>AVISO-LEGAL.md</code>, dentro de la carpeta de la extensión."
+ },
+ "opt_about_title": {
+  "message": "Qué significa el porcentaje"
+ },
+ "opt_about_text": {
+  "message": "No es un detector de verdad. Es una suma de señales que suelen acompañar a la información de calidad: quién lo publica, si hay autor y fecha, si cita fuentes, si el tono es sensacionalista, si otros medios cuentan lo mismo y si algún verificador ya lo ha desmentido. Un medio serio puede equivocarse y un blog desconocido puede acertar. Úsalo como punto de partida para leer las fuentes."
+ },
+ "key_empty": {
+  "message": "Pega primero tu clave."
+ },
+ "key_testing": {
+  "message": "Probando…"
+ },
+ "key_ok": {
+  "message": "La clave funciona. Pulsa Guardar."
+ },
+ "key_fail": {
+  "message": "La clave no funciona ($1). Revisa que la API esté habilitada."
+ },
+ "key_noresp": {
+  "message": "sin respuesta"
+ }
+}
