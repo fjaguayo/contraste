@@ -1,6 +1,6 @@
 # Política de privacidad de Contraste
 
-Última actualización: 18 de diciembre de 2026.
+Última actualización: 19 de diciembre de 2026.
 
 Contraste es una extensión de navegador gratuita y de código abierto que se distribuye desde GitHub. No tiene servidor propio: quien la desarrolla no recibe, guarda ni vende ningún dato de quienes la usan.
 
@@ -29,6 +29,15 @@ No usa analítica, cookies de seguimiento ni publicidad. No crea perfiles. No ve
 ## Contacto
 
 Para dudas sobre privacidad o para pedir la revisión de cómo se valora un sitio, abre una incidencia en el repositorio de GitHub del proyecto. Como Contraste no guarda datos de nadie, no hay datos personales que consultar, corregir o borrar; tus ajustes los puedes eliminar desinstalando la extensión.
+
+## Versión web (móvil)
+
+La versión web de Contraste (para Chrome en el móvil y otros navegadores) funciona igual, con dos diferencias:
+
+- **El enlace de la noticia pasa por el lector.** Una web no puede descargar otra por su cuenta, así que la versión web envía la dirección de la noticia que compartes o pegas a su lector, un pequeño programa en Cloudflare Workers que descarga la página y te la devuelve. El lector no guarda direcciones, registros ni cookies. Cloudflare, como cualquier proveedor de red, puede ver la dirección IP y la petición. Si pegas el texto en lugar del enlace, no se envía nada al lector.
+- **Las búsquedas en GDELT pueden pasar por el mismo lector** cuando GDELT no admite consultas directas desde una web. Lo que se envía son las mismas palabras clave del titular.
+
+Los ajustes y tu clave de Google se guardan solo en ese navegador (almacenamiento local de la web) y no se sincronizan. Puedes borrarlos desde los ajustes del navegador (borrar datos del sitio). El aviso de la primera vez y la opción "Solo análisis local" funcionan igual que en la extensión.
 
 ## Cambios
 

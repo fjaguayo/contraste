@@ -409,5 +409,14 @@
  },
  "key_noresp": {
   "message": "sem resposta"
+ },
+ "tr_title_only": {
+  "message": "Só foi possível analisar o título: autor, data e links não contam."
+ },
+ "warn_title_only": {
+  "message": "Análise só do título e da fonte: não foi possível ler o texto da notícia. Cole o texto para uma análise completa."
+ },
+ "tr_pasted": {
+  "message": "Texto colado: autor, data e links não podem ser verificados e não contam."
  }
 }

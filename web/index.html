@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Contraste · verificador de noticias</title>
+  <meta name="description" content="Comprueba una noticia antes de creértela o compartirla: índice de fiabilidad, frases a revisar y fuentes. Libre y gratis.">
+  <meta name="theme-color" content="#1A5FD0">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="lib/panel.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="app" class="app" aria-live="polite"></div>
+  <noscript>Contraste necesita JavaScript.</noscript>
+  <script src="config.js"></script>
+  <script src="lib/domains.js"></script>
+  <script src="lib/scoring.js"></script>
+  <script src="lib/article.js"></script>
+  <script src="lib/lookup.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

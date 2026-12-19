@@ -6,6 +6,18 @@ Está liberada al dominio público con **CC0 1.0** (ver `LICENSE`): puedes copia
 
 Contraste no está afiliada a ningún medio ni verificador. Los nombres de Maldita, Newtral, EFE Verifica, Chequeado o Snopes solo aparecen como enlaces de búsqueda hacia sus webs.
 
+## En el móvil (Chrome para Android)
+
+Chrome para Android no admite extensiones, así que Contraste tiene también una **versión web instalable**: https://fjaguayo.github.io/contraste/
+
+1. Ábrela en Chrome y toca **Instalar Contraste** (o menú ⋮ → **Añadir a pantalla de inicio**).
+2. Cuando leas una noticia en Chrome, toca ⋮ → **Compartir** y elige **Contraste**.
+3. Verás el mismo análisis que en la extensión: el porcentaje, las frases a revisar y las fuentes.
+
+También puedes pegar el enlace o el texto directamente en la web. La clave de Google Fact Check se pone en **Ajustes** (⚙) y se guarda solo en ese móvil. En iPhone funciona pegando el enlace, porque Safari no deja que una web aparezca en el menú Compartir.
+
+Para descargar la noticia, la web usa un pequeño lector sin registros (carpeta `lector/`, ver su README). Si una página no se puede leer (muro de pago, por ejemplo), Contraste analiza el titular y la fuente y te ofrece pegar el texto.
+
 ## Qué mide el porcentaje (y qué no)
 
 No es un detector de verdad, y la extensión lo dice en el propio panel. Es una suma de señales que suelen acompañar a la información de calidad:
@@ -117,6 +129,7 @@ Resumen (la política completa está en `PRIVACIDAD.md` y las condiciones de uso
 - No hay servidor propio ni analítica. Todo se calcula en tu navegador.
 - La primera vez pide permiso antes de consultar nada fuera. Si dices que no, solo hace el análisis local.
 - A los servicios externos solo se envían las palabras clave del titular, nunca la URL ni el texto de la página.
+- En la versión web, el enlace de la noticia pasa por el lector para poder descargarla (ver `PRIVACIDAD.md`).
 - Servicios que usa: [GDELT Project](https://www.gdeltproject.org/) (abierto), [Wikipedia](https://www.wikipedia.org/) y, si pones tu clave, [Google Fact Check Tools](https://developers.google.com/fact-check/tools/api).
 
 ## Estructura
@@ -125,8 +138,10 @@ Resumen (la política completa está en `PRIVACIDAD.md` y las condiciones de uso
 manifest.json         Manifest V3, válido en Chrome y Firefox
 src/domains.js        Listas de medios, verificadores y sitios satíricos
 src/scoring.js        Cálculo del índice (funciones puras)
-src/content.js        Detecta la noticia, extrae datos y pinta el panel
-src/background.js     Consultas a GDELT, Wikipedia y Google Fact Check
+src/article.js        Lee la noticia: titular, texto, autor, fecha, enlaces (compartido con la web)
+src/lookup.js         Consultas a GDELT, Wikipedia y Google Fact Check (compartido con la web)
+src/content.js        Detecta la noticia y pinta el panel
+src/background.js     Hace las consultas desde la extensión y las guarda un rato
 src/panel.css         Estilos del panel (modo claro y oscuro)
 src/page.css          Resaltado de frases dentro de la noticia
 _locales/             Textos en cada idioma (es, en, pt_BR, pt_PT)
@@ -134,6 +149,8 @@ PRIVACIDAD.md         Política de privacidad
 AVISO-LEGAL.md        Aviso legal y condiciones de uso
 options/              Página de opciones
 tests/                Pruebas del cálculo: node tests/scoring.test.js
+web/                  Versión web instalable para el móvil (sh web/build.sh la prepara en _site/)
+lector/               Lector para la versión web (Cloudflare Workers, gratis)
 ```
 
 ## Cómo mejorarla

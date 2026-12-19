@@ -63,6 +63,12 @@
     /cura (definitiva|milagrosa)/i
   ];
 
+  // Sin repetidas ni variantes con o sin tilde ("escándalo" / "escândalo").
+  const uniqueWords = (list) => {
+    const seen = new Set();
+    return list.filter((w) => { const n = C.normalize(w); if (seen.has(n)) return false; seen.add(n); return true; });
+  };
+
   // ¿Aparece la palabra entera? (evita que "secret" cuente dentro de "secreto")
   C.hasWord = function (normText, word) {
     const w = C.normalize(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -107,7 +113,7 @@
     const words = full.split(/\s+/).filter((w) => w.length > 1);
     const wordCount = words.length || 1;
 
-    const sensational = SENSATIONAL.filter((w) => C.hasWord(norm, w));
+    const sensational = uniqueWords(SENSATIONAL.filter((w) => C.hasWord(norm, w)));
     const manipulation = MANIPULATION_PATTERNS.filter((re) => re.test(full)).map((re) =>
       re.source.replace(/\\s\?|\\s|[\\()?|^$]/g, ' ').replace(/\s+/g, ' ').trim()
     );
@@ -206,7 +212,7 @@
       if (stat && !u.hasLink) push(2, t('rs_stat', stat[0]));
       // 6. Tono
       const nt = C.normalize(txt);
-      const sens = SENSATIONAL.filter((w) => C.hasWord(nt, w));
+      const sens = uniqueWords(SENSATIONAL.filter((w) => C.hasWord(nt, w)));
       if (sens.length) push(2, t('rs_sens', sens.slice(0, 3).join(', ')));
       const caps = txt.split(/\s+/).filter((w) => w.length > 3 && /^[A-ZÁÉÍÓÚÑ]+[!?.,]*$/.test(w)).length;
       if (caps >= 2) push(2, t('rs_caps'));
@@ -247,12 +253,18 @@
     if (s.isHttps === false) add('grp_source', -5, t('src_no_https'));
 
     // 2. Transparencia
-    add('grp_transparency', s.hasAuthor ? +6 : -6, t(s.hasAuthor ? 'tr_author_yes' : 'tr_author_no'));
-    add('grp_transparency', s.hasDate ? +4 : -5, t(s.hasDate ? 'tr_date_yes' : 'tr_date_no'));
-    if (s.outboundDomains >= 3) add('grp_transparency', +6, t('tr_links_many', s.outboundDomains));
-    else if (s.outboundDomains >= 1) add('grp_transparency', +2, t('tr_links_few', s.outboundDomains));
-    else add('grp_transparency', -4, t('tr_links_none'));
-    if (s.language && s.language.wordCount < 120) add('grp_transparency', -3, t('tr_short'));
+    // partial (versión web): 'title' si solo se conoce el titular, 'text' si el
+    // texto lo ha pegado la persona. Autor, fecha y enlaces no se pueden comprobar,
+    // así que no cuentan ni a favor ni en contra.
+    if (s.partial) add('grp_transparency', 0, t(s.partial === 'text' ? 'tr_pasted' : 'tr_title_only'));
+    else {
+      add('grp_transparency', s.hasAuthor ? +6 : -6, t(s.hasAuthor ? 'tr_author_yes' : 'tr_author_no'));
+      add('grp_transparency', s.hasDate ? +4 : -5, t(s.hasDate ? 'tr_date_yes' : 'tr_date_no'));
+      if (s.outboundDomains >= 3) add('grp_transparency', +6, t('tr_links_many', s.outboundDomains));
+      else if (s.outboundDomains >= 1) add('grp_transparency', +2, t('tr_links_few', s.outboundDomains));
+      else add('grp_transparency', -4, t('tr_links_none'));
+      if (s.language && s.language.wordCount < 120) add('grp_transparency', -3, t('tr_short'));
+    }
 
     // 3. Lenguaje
     const L = s.language || {};
@@ -298,6 +310,7 @@
       warnings.push(years > 1 ? t('warn_old_many', years) : t('warn_old_one'));
     }
     if (satire) warnings.push(t('warn_satire'));
+    if (s.partial === 'title') warnings.push(t('warn_title_only'));
 
     let level, label;
     if (final >= 70) { level = 'high'; label = t('label_high'); }

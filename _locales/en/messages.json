@@ -409,5 +409,14 @@
  },
  "key_noresp": {
   "message": "no response"
+ },
+ "tr_title_only": {
+  "message": "Only the headline could be analysed: author, date and links are not counted."
+ },
+ "warn_title_only": {
+  "message": "Headline and source only: the article text could not be read. Paste the text for a full analysis."
+ },
+ "tr_pasted": {
+  "message": "Pasted text: author, date and links cannot be checked and are not counted."
  }
 }
