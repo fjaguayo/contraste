@@ -1,0 +1,40 @@
+name: Web
+
+# Publica la versión web (web/ + la lógica compartida de src/) en GitHub Pages
+# cada vez que cambia main. Hace falta activar Pages una vez: Settings → Pages →
+# Source: "GitHub Actions". La dirección del lector se toma de la variable del
+# repositorio LECTOR_URL (Settings → Secrets and variables → Actions → Variables).
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'src/**', '_locales/**', 'manifest.json', '.github/workflows/web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pruebas
+        run: node tests/scoring.test.js
+      - name: Preparar la web
+        env:
+          LECTOR_URL: ${{ vars.LECTOR_URL }}
+        run: sh web/build.sh _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

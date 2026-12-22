@@ -1,0 +1,8 @@
+name = "contraste-lector"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Webs que pueden usar este lector (separadas por comas). Pon aquí la dirección
+# donde publiques la versión web de Contraste.
+ALLOWED_ORIGINS = "https://fjaguayo.github.io"

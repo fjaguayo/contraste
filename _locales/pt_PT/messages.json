@@ -433,5 +433,14 @@
  },
  "opt_hidden": {
   "message": "Sites onde não quer que apareça"
+ },
+ "tr_title_only": {
+  "message": "Só foi possível analisar o título: autor, data e ligações não contam."
+ },
+ "warn_title_only": {
+  "message": "Análise só do título e da fonte: não foi possível ler o texto da notícia. Cole o texto para uma análise completa."
+ },
+ "tr_pasted": {
+  "message": "Texto colado: autor, data e ligações não podem ser verificados e não contam."
  }
 }

@@ -21,6 +21,7 @@
   "background": {
     "service_worker": "src/background.js",
     "scripts": [
+      "src/lookup.js",
       "src/background.js"
     ]
   },
@@ -34,6 +35,7 @@
         "src/domains.js",
         "src/scoring.js",
         "src/detect.js",
+        "src/article.js",
         "src/content.js"
       ],
       "run_at": "document_idle"

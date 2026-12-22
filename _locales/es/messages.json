@@ -433,5 +433,14 @@
  },
  "opt_hidden": {
   "message": "Sitios donde no quieres que aparezca"
+ },
+ "tr_title_only": {
+  "message": "Solo se ha podido analizar el titular: autor, fecha y enlaces no cuentan."
+ },
+ "warn_title_only": {
+  "message": "Análisis solo del titular y la fuente: no se ha podido leer el texto de la noticia. Pega el texto para un análisis completo."
+ },
+ "tr_pasted": {
+  "message": "Texto pegado: autor, fecha y enlaces no se pueden comprobar y no cuentan."
  }
 }

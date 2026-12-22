@@ -116,6 +116,26 @@ t('fórmulas de bulo en inglés', () => {
   assert.equal(f.length, 2, JSON.stringify(f));
 });
 
+t('solo titular: autor, fecha y enlaces no restan', () => {
+  const full = C.computeScore({ ...base, hasAuthor: false, hasDate: false, outboundDomains: 0, hostname: 'elpais.com', language: sober });
+  const partial = C.computeScore({ hostname: 'elpais.com', isHttps: true, language: C.analyzeLanguage('El Gobierno aprueba la subida del salario mínimo', ''), partial: 'title' });
+  assert.ok(partial.score > full.score, `${partial.score} vs ${full.score}`);
+  assert.ok(!partial.factors.some((f) => f.group === 'grp_transparency' && f.delta !== 0));
+  assert.ok(partial.warnings.some((w) => /titular/.test(w)));
+});
+
+t('texto pegado no avisa de "solo titular"', () => {
+  const r = C.computeScore({ hostname: 'example.org', isHttps: true, language: sober, partial: 'text' });
+  assert.ok(!r.warnings.some((w) => /titular/.test(w)));
+  assert.ok(r.factors.some((f) => /pegado/.test(f.detail)));
+});
+
+t('frases: palabras sensacionalistas sin repetir', () => {
+  const f = C.flagSentences('¡¡URGENTE!! ESCÁNDALO en el ministerio', [], []);
+  const r = f[0].reasons.find((x) => /sensacionalista/.test(x.text));
+  assert.ok(r && !/urgente, urgente/.test(r.text) && !/escândalo/.test(r.text), r && r.text);
+});
+
 t('detección: noticia con NewsArticle en un medio desconocido', () => {
   const r = C.looksLikeNews({ hostname: 'diarioejemplo.es', pathname: '/sociedad/2026/12/22/noticia.html', ldTypes: ['NewsArticle'], ogType: 'article', hasPublishedTime: true, hasAuthor: true, words: 600, hasArticleEl: true });
   assert.ok(r.isNews, JSON.stringify(r));
