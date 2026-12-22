@@ -177,14 +177,26 @@
 
     if (!state.open) {
       clearHighlights();
-      shadow.append(h('button', {
-        class: `pill ${r.level}`,
-        title: t('pill_title'),
-        onclick: () => { state.open = true; state.shown = 0; render(); }
-      },
-      logo(26),
-      h('span', { class: 'pct' }, `${r.score}%`),
-      h('span', { class: 'pill-label' }, state.loading ? t('pill_analyzing') : r.label)));
+      if (state.hideMenu) {
+        shadow.append(h('div', { class: 'hide-menu', role: 'dialog', 'aria-label': t('hide_title') },
+          h('strong', {}, t('hide_title')),
+          h('button', { class: 'secondary', onclick: () => unmount() }, t('hide_page')),
+          h('button', { class: 'secondary', onclick: () => hideOnSite() }, t('hide_site', state.data.hostname)),
+          h('button', { class: 'link-btn', onclick: () => { state.hideMenu = false; render(); } }, t('hide_cancel')),
+          h('p', { class: 'muted small' }, t('hide_hint'))));
+        return;
+      }
+      shadow.append(h('div', { class: 'pill-wrap' },
+        h('button', {
+          class: `pill ${r.level}`,
+          title: t('pill_title'),
+          onclick: () => { state.open = true; state.shown = 0; render(); }
+        },
+        logo(26),
+        h('span', { class: 'pct' }, `${r.score}%`),
+        h('span', { class: 'pill-label' }, state.loading ? t('pill_analyzing') : r.label)),
+        h('button', { class: 'pill-x', title: t('hide_btn'), 'aria-label': t('hide_btn'),
+          onclick: () => { state.hideMenu = true; render(); } }, '×')));
       return;
     }
 
@@ -316,8 +328,20 @@
 
   // ---------- Flujo principal ----------
 
+  // Ocultar en este sitio para siempre (se puede deshacer en las opciones).
+  async function hideOnSite() {
+    const hn = state.data.hostname;
+    try {
+      const { hiddenSites = '' } = await api.storage.sync.get('hiddenSites');
+      const list = String(hiddenSites).split(/[\s,]+/).filter(Boolean);
+      if (!list.includes(hn)) list.push(hn);
+      await api.storage.sync.set({ hiddenSites: list.join('\n') });
+    } catch { /* sin almacenamiento: al menos se oculta ahora */ }
+    unmount();
+  }
+
   async function settings() {
-    const def = { autoShow: true, autoOpen: false, trusted: '', blocked: '', consent: null };
+    const def = { autoShow: true, autoOpen: false, onlyKnown: false, trusted: '', blocked: '', hiddenSites: '', consent: null };
     try { return Object.assign(def, await api.storage.sync.get(Object.keys(def))); } catch { return def; }
   }
 
@@ -344,7 +368,14 @@
   async function run(force) {
     state.settings = await settings();
     state.data = extract();
-    if (!force && (!state.data.isArticle || !state.settings.autoShow)) { unmount(); return false; }
+    if (!force) {
+      const s = state.settings;
+      const d = state.data;
+      const trusted = !!listHas(s.trusted, d.hostname);
+      if (!s.autoShow || !d.isArticle || listHas(s.hiddenSites, d.hostname) ||
+          (s.onlyKnown && !d.knownSite && !trusted)) { unmount(); return false; }
+    }
+    state.hideMenu = false;
     if (!state.data.title) return false;
 
     state.consent = state.settings.consent;

@@ -112,7 +112,9 @@ Abajo a la derecha aparece una pastilla con el porcentaje. Al pulsarla se abre e
 
 **"Probar clave" da error.** Revisa que la Fact Check Tools API está habilitada en el mismo proyecto que la clave, que la restricción de aplicaciones está en "Ninguno" y que no has copiado espacios. Una clave recién creada puede tardar unos minutos.
 
-**No sale el indicador en una noticia.** Recarga la página. Contraste solo aparece en páginas que parecen artículos (con titular y texto largo), no en portadas ni buscadores. También puedes pulsar el icono de la extensión para abrir el panel a mano.
+**No sale el indicador en una noticia.** Recarga la página. Contraste solo aparece en páginas que parecen noticias: medios conocidos, artículos marcados como noticia, o textos con fórmulas típicas de bulo. Nunca en portadas, buscadores, redes, intranets ni herramientas de trabajo. En cualquier página puedes pulsar el icono de la extensión para analizarla a mano.
+
+**Sale en una web que no es de noticias.** Pulsa la **×** pequeña de la pastilla y elige **Siempre en …**. No volverá a aparecer en ese sitio. La lista se puede editar en las opciones ("Sitios donde no quieres que aparezca"). Si prefieres que solo salga en medios conocidos, marca esa opción en "Cuándo mostrarlo".
 
 **Sale el aviso de "extensiones en modo desarrollador".** Es normal al instalarla desde GitHub. Pulsa **Mantener**. Cuando esté en la tienda de Chrome desaparecerá.
 
@@ -138,6 +140,7 @@ Resumen (la política completa está en `PRIVACIDAD.md` y las condiciones de uso
 manifest.json         Manifest V3, válido en Chrome y Firefox
 src/domains.js        Listas de medios, verificadores y sitios satíricos
 src/scoring.js        Cálculo del índice (funciones puras)
+src/detect.js         Decide si una página es una noticia (varias señales a la vez)
 src/article.js        Lee la noticia: titular, texto, autor, fecha, enlaces (compartido con la web)
 src/lookup.js         Consultas a GDELT, Wikipedia y Google Fact Check (compartido con la web)
 src/content.js        Detecta la noticia y pinta el panel

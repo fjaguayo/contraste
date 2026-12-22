@@ -3,7 +3,7 @@
 const VERSION = 'contraste-web-__VERSION__';
 const SHELL = [
   './', 'index.html', 'app.css', 'app.js', 'i18n.js', 'config.js', 'manifest.webmanifest',
-  'lib/panel.css', 'lib/domains.js', 'lib/scoring.js', 'lib/article.js', 'lib/lookup.js',
+  'lib/panel.css', 'lib/domains.js', 'lib/scoring.js', 'lib/detect.js', 'lib/article.js', 'lib/lookup.js',
   '_locales/es/messages.json', '_locales/en/messages.json', '_locales/pt_BR/messages.json', '_locales/pt_PT/messages.json',
   'icons/icon-192.png', 'icons/icon-512.png'
 ];

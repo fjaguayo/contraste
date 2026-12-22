@@ -1,5 +1,5 @@
 const api = typeof browser !== 'undefined' ? browser : chrome;
-const DEFAULTS = { autoShow: true, autoOpen: false, apiKey: '', useGdelt: true, useWikipedia: true, trusted: '', blocked: '', consent: null };
+const DEFAULTS = { autoShow: true, autoOpen: false, onlyKnown: false, apiKey: '', useGdelt: true, useWikipedia: true, trusted: '', blocked: '', hiddenSites: '', consent: null };
 const $ = (id) => document.getElementById(id);
 const t = (key, ...subs) => api.i18n.getMessage(key, subs.map(String)) || key;
 
@@ -32,9 +32,11 @@ async function save() {
   }
   s.trusted = cleanList(s.trusted);
   s.blocked = cleanList(s.blocked);
+  s.hiddenSites = cleanList(s.hiddenSites);
   await api.storage.sync.set(s);
   $('trusted').value = s.trusted;
   $('blocked').value = s.blocked;
+  $('hiddenSites').value = s.hiddenSites;
   $('status').textContent = t('opt_saved');
   setTimeout(() => ($('status').textContent = ''), 2000);
 }

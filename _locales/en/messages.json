@@ -410,6 +410,30 @@
  "key_noresp": {
   "message": "no response"
  },
+ "hide_btn": {
+  "message": "Hide"
+ },
+ "hide_title": {
+  "message": "Hide Contraste here?"
+ },
+ "hide_page": {
+  "message": "Just on this page"
+ },
+ "hide_site": {
+  "message": "Always on $1"
+ },
+ "hide_cancel": {
+  "message": "Cancel"
+ },
+ "hide_hint": {
+  "message": "You can still analyse it by clicking the Contraste icon in the browser toolbar."
+ },
+ "opt_onlyknown": {
+  "message": "Only show it on known news outlets (Contraste’s list and your trusted sites)"
+ },
+ "opt_hidden": {
+  "message": "Sites where you don’t want it to appear"
+ },
  "tr_title_only": {
   "message": "Only the headline could be analysed: author, date and links are not counted."
  },

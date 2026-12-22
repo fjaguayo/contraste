@@ -7,13 +7,14 @@
   const ARTICLE_TYPES = /^(NewsArticle|ReportageNewsArticle|AnalysisNewsArticle|OpinionNewsArticle|BackgroundNewsArticle|ReviewNewsArticle|Article|BlogPosting|LiveBlogPosting|Report)$/;
   const SHARE_HOSTS = /(facebook\.com\/(sharer|dialog)|twitter\.com\/(intent|share)|x\.com\/intent|wa\.me|whatsapp\.com|t\.me\/share|linkedin\.com\/share|reddit\.com\/submit|pinterest\.com\/pin|mailto:|telegram\.me\/share|news\.google\.com|flipboard\.com)/i;
 
-  function readJsonLd(doc) {
+  // Devuelve el primer artículo del JSON-LD y, en ldTypes, los tipos de artículo vistos.
+  function readJsonLd(doc, ldTypes) {
     const found = [];
     const visit = (node) => {
       if (!node || typeof node !== 'object') return;
       if (Array.isArray(node)) return node.forEach(visit);
       const types = [].concat(node['@type'] || []);
-      if (types.some((t) => ARTICLE_TYPES.test(String(t)))) found.push(node);
+      if (types.some((t) => ARTICLE_TYPES.test(String(t)))) { found.push(node); ldTypes.push(...types.map(String)); }
       if (node['@graph']) visit(node['@graph']);
       if (node.mainEntity) visit(node.mainEntity);
     };
@@ -63,7 +64,8 @@
   C.extractArticle = function (doc, pageUrl) {
     const url = new URL(pageUrl);
     const meta = metaOf(doc);
-    const ld = readJsonLd(doc);
+    const ldTypes = [];
+    const ld = readJsonLd(doc, ldTypes);
     const container = bodyContainer(doc);
     const paraEls = [...container.querySelectorAll('p')]
       .filter((p) => !p.closest('contraste-panel') && p.textContent.replace(/\s+/g, ' ').trim().length > 40);
@@ -94,19 +96,37 @@
     const ogType = meta('meta[property="og:type"]');
     const words = text.split(/\s+/).length;
     const knownSite = C.matchDomain(host, C.ESTABLISHED) || C.matchDomain(host, C.SATIRE) || C.matchDomain(host, C.FACTCHECKERS);
-    const isArticle = url.pathname.length > 1 && (
-      !!ld || ogType === 'article' || (words > 250 && !!doc.querySelector('article')) || (knownSite && words > 200)
-    );
     const image = meta('meta[property="og:image"]');
+    const author = authorFrom(doc, ld, meta);
+    const publishedAt = dateFrom(doc, ld, meta);
+    // ¿Es una noticia? Lo decide detect.js con varias señales a la vez.
+    const detection = C.looksLikeNews({
+      hostname: host,
+      pathname: url.pathname,
+      ldTypes,
+      ogType,
+      hasPublishedTime: !!publishedAt && !!(ld || meta('meta[property="article:published_time"]') || doc.querySelector('time[datetime]')),
+      hasAuthor: !!author,
+      words,
+      hasArticleEl: !!doc.querySelector('article h1, h1 + article, [itemprop="articleBody"]'),
+      suspicious: (() => {
+        const l = C.analyzeLanguage(title, text);
+        return l.manipulation.length > 0 || l.sensational.length >= 2 || l.titleCaps > 0.3 || l.titleExclaims > 0;
+      })(),
+      hasPasswordField: !!doc.querySelector('input[type="password"]'),
+      knownSite: !!knownSite
+    });
 
     return {
-      isArticle,
+      isArticle: detection.isNews,
+      detection,
+      knownSite: !!knownSite,
       title,
       text,
       paragraphs,
       paraEls,
-      author: authorFrom(doc, ld, meta),
-      publishedAt: dateFrom(doc, ld, meta),
+      author,
+      publishedAt,
       hostname: host,
       isHttps: url.protocol === 'https:',
       outboundDomains: outbound.size,
