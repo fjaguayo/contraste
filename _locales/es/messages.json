@@ -409,5 +409,29 @@
  },
  "key_noresp": {
   "message": "sin respuesta"
+ },
+ "hide_btn": {
+  "message": "Ocultar"
+ },
+ "hide_title": {
+  "message": "¿Ocultar Contraste aquí?"
+ },
+ "hide_page": {
+  "message": "Solo en esta página"
+ },
+ "hide_site": {
+  "message": "Siempre en $1"
+ },
+ "hide_cancel": {
+  "message": "Cancelar"
+ },
+ "hide_hint": {
+  "message": "Podrás analizarla igualmente pulsando el icono de Contraste en la barra del navegador."
+ },
+ "opt_onlyknown": {
+  "message": "Mostrarlo solo en medios conocidos (los de la lista de Contraste y tus sitios de confianza)"
+ },
+ "opt_hidden": {
+  "message": "Sitios donde no quieres que aparezca"
  }
 }

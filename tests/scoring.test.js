@@ -1,6 +1,7 @@
 const assert = require('node:assert');
 require('../src/domains.js');
 require('../src/scoring.js');
+require('../src/detect.js');
 globalThis.Contraste.MESSAGES = require("./messages-es.json"); //globalThis.Contraste; C0.MESSAGES = require('./messages-es.json');
 const C = globalThis.Contraste;
 
@@ -113,4 +114,48 @@ t('frases sospechosas en portugués e inglés', () => {
 t('fórmulas de bulo en inglés', () => {
   const f = C.flagSentences('x', [{ text: 'Share this before they delete it. The media won\'t tell you about this at all.', hasLink: false }], []);
   assert.equal(f.length, 2, JSON.stringify(f));
+});
+
+t('detección: noticia con NewsArticle en un medio desconocido', () => {
+  const r = C.looksLikeNews({ hostname: 'diarioejemplo.es', pathname: '/sociedad/2026/12/22/noticia.html', ldTypes: ['NewsArticle'], ogType: 'article', hasPublishedTime: true, hasAuthor: true, words: 600, hasArticleEl: true });
+  assert.ok(r.isNews, JSON.stringify(r));
+});
+
+t('detección: medio conocido sin JSON-LD', () => {
+  const r = C.looksLikeNews({ hostname: 'elpais.com', pathname: '/espana/2026-12-22/algo.html', ldTypes: [], ogType: 'article', hasPublishedTime: false, hasAuthor: false, words: 400, knownSite: true });
+  assert.ok(r.isNews, JSON.stringify(r));
+});
+
+t('detección: web corporativa con mucho texto no es noticia', () => {
+  const r = C.looksLikeNews({ hostname: 'miempresa.com', pathname: '/servicios/consultoria', ldTypes: ['WebPage'], ogType: 'website', hasPublishedTime: false, hasAuthor: false, words: 900, hasArticleEl: true });
+  assert.ok(!r.isNews, JSON.stringify(r));
+});
+
+t('detección: página de empresa con og:type article pero sin fecha ni autor', () => {
+  const r = C.looksLikeNews({ hostname: 'miempresa.com', pathname: '/blog/quienes-somos', ldTypes: ['Article'], ogType: 'article', hasPublishedTime: false, hasAuthor: false, words: 500, hasArticleEl: true });
+  assert.ok(!r.isNews, JSON.stringify(r));
+});
+
+t('detección: intranets, apps y herramientas nunca', () => {
+  const news = { pathname: '/a/b', ldTypes: ['NewsArticle'], ogType: 'article', hasPublishedTime: true, hasAuthor: true, words: 800, hasArticleEl: true };
+  for (const hostname of ['intranet.miempresa.com', 'portal.miempresa.es', 'miempresa.atlassian.net', 'mail.google.com', 'servidor.local', '192.168.1.20', 'localhost', 'erp', 'miempresa.sharepoint.com', 'www.notion.so']) {
+    assert.ok(!C.looksLikeNews({ ...news, hostname }).isNews, hostname);
+  }
+});
+
+t('detección: portada, poco texto y formularios de acceso no', () => {
+  const news = { hostname: 'diarioejemplo.es', pathname: '/a/b', ldTypes: ['NewsArticle'], ogType: 'article', hasPublishedTime: true, hasAuthor: true, words: 800 };
+  assert.ok(!C.looksLikeNews({ ...news, pathname: '/' }).isNews);
+  assert.ok(!C.looksLikeNews({ ...news, words: 50 }).isNews);
+  assert.ok(!C.looksLikeNews({ ...news, hasPasswordField: true }).isNews);
+});
+
+t('detección: bulo sin metadatos pero con fórmulas de bulo sí se analiza', () => {
+  const r = C.looksLikeNews({ hostname: 'noticiasdeverdad.net', pathname: '/agua-fluor', ldTypes: [], ogType: 'article', hasPublishedTime: false, hasAuthor: false, words: 190, hasArticleEl: true, suspicious: true });
+  assert.ok(r.isNews, JSON.stringify(r));
+});
+
+t('detección: misma web sin tono de bulo ni metadatos no', () => {
+  const r = C.looksLikeNews({ hostname: 'miempresa.com', pathname: '/proceso', ldTypes: [], ogType: 'website', hasPublishedTime: false, hasAuthor: false, words: 900, hasArticleEl: true, suspicious: false });
+  assert.ok(!r.isNews, JSON.stringify(r));
 });

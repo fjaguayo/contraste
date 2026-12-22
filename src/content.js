@@ -13,13 +13,16 @@
 
   // ---------- Extracción de datos de la página ----------
 
+  let ldTypes = [];
+
   function readJsonLd() {
     const found = [];
+    ldTypes = [];
     const visit = (node) => {
       if (!node || typeof node !== 'object') return;
       if (Array.isArray(node)) return node.forEach(visit);
       const types = [].concat(node['@type'] || []);
-      if (types.some((t) => ARTICLE_TYPES.test(String(t)))) found.push(node);
+      if (types.some((t) => ARTICLE_TYPES.test(String(t)))) { found.push(node); ldTypes.push(...types.map(String)); }
       if (node['@graph']) visit(node['@graph']);
       if (node.mainEntity) visit(node.mainEntity);
     };
@@ -97,18 +100,35 @@
     const ogType = meta('meta[property="og:type"]');
     const words = text.split(/\s+/).length;
     const knownSite = C.matchDomain(host, C.ESTABLISHED) || C.matchDomain(host, C.SATIRE) || C.matchDomain(host, C.FACTCHECKERS);
-    const isArticle = location.pathname.length > 1 && (
-      !!ld || ogType === 'article' || (words > 250 && !!document.querySelector('article')) || (knownSite && words > 200)
-    );
+    const author = authorFrom(ld);
+    const publishedAt = dateFrom(ld);
+    const detection = C.looksLikeNews({
+      hostname: host,
+      pathname: location.pathname,
+      ldTypes,
+      ogType,
+      hasPublishedTime: !!publishedAt && !!(ld || meta('meta[property="article:published_time"]') || document.querySelector('time[datetime]')),
+      hasAuthor: !!author,
+      words,
+      hasArticleEl: !!document.querySelector('article h1, h1 + article, [itemprop="articleBody"]'),
+      suspicious: (() => {
+        const l = C.analyzeLanguage(title, text);
+        return l.manipulation.length > 0 || l.sensational.length >= 2 || l.titleCaps > 0.3 || l.titleExclaims > 0;
+      })(),
+      hasPasswordField: !!document.querySelector('input[type="password"]'),
+      knownSite: !!knownSite
+    });
 
     return {
-      isArticle,
+      isArticle: detection.isNews,
+      detection,
+      knownSite: !!knownSite,
       title,
       text,
       paragraphs,
       paraEls,
-      author: authorFrom(ld),
-      publishedAt: dateFrom(ld),
+      author,
+      publishedAt,
       hostname: host,
       isHttps: location.protocol === 'https:',
       outboundDomains: outbound.size,
@@ -307,14 +327,26 @@
 
     if (!state.open) {
       clearHighlights();
-      shadow.append(h('button', {
-        class: `pill ${r.level}`,
-        title: t('pill_title'),
-        onclick: () => { state.open = true; state.shown = 0; render(); }
-      },
-      logo(26),
-      h('span', { class: 'pct' }, `${r.score}%`),
-      h('span', { class: 'pill-label' }, state.loading ? t('pill_analyzing') : r.label)));
+      if (state.hideMenu) {
+        shadow.append(h('div', { class: 'hide-menu', role: 'dialog', 'aria-label': t('hide_title') },
+          h('strong', {}, t('hide_title')),
+          h('button', { class: 'secondary', onclick: () => unmount() }, t('hide_page')),
+          h('button', { class: 'secondary', onclick: () => hideOnSite() }, t('hide_site', state.data.hostname)),
+          h('button', { class: 'link-btn', onclick: () => { state.hideMenu = false; render(); } }, t('hide_cancel')),
+          h('p', { class: 'muted small' }, t('hide_hint'))));
+        return;
+      }
+      shadow.append(h('div', { class: 'pill-wrap' },
+        h('button', {
+          class: `pill ${r.level}`,
+          title: t('pill_title'),
+          onclick: () => { state.open = true; state.shown = 0; render(); }
+        },
+        logo(26),
+        h('span', { class: 'pct' }, `${r.score}%`),
+        h('span', { class: 'pill-label' }, state.loading ? t('pill_analyzing') : r.label)),
+        h('button', { class: 'pill-x', title: t('hide_btn'), 'aria-label': t('hide_btn'),
+          onclick: () => { state.hideMenu = true; render(); } }, '×')));
       return;
     }
 
@@ -446,8 +478,20 @@
 
   // ---------- Flujo principal ----------
 
+  // Ocultar en este sitio para siempre (se puede deshacer en las opciones).
+  async function hideOnSite() {
+    const hn = state.data.hostname;
+    try {
+      const { hiddenSites = '' } = await api.storage.sync.get('hiddenSites');
+      const list = String(hiddenSites).split(/[\s,]+/).filter(Boolean);
+      if (!list.includes(hn)) list.push(hn);
+      await api.storage.sync.set({ hiddenSites: list.join('\n') });
+    } catch { /* sin almacenamiento: al menos se oculta ahora */ }
+    unmount();
+  }
+
   async function settings() {
-    const def = { autoShow: true, autoOpen: false, trusted: '', blocked: '', consent: null };
+    const def = { autoShow: true, autoOpen: false, onlyKnown: false, trusted: '', blocked: '', hiddenSites: '', consent: null };
     try { return Object.assign(def, await api.storage.sync.get(Object.keys(def))); } catch { return def; }
   }
 
@@ -474,7 +518,14 @@
   async function run(force) {
     state.settings = await settings();
     state.data = extract();
-    if (!force && (!state.data.isArticle || !state.settings.autoShow)) { unmount(); return false; }
+    if (!force) {
+      const s = state.settings;
+      const d = state.data;
+      const trusted = !!listHas(s.trusted, d.hostname);
+      if (!s.autoShow || !d.isArticle || listHas(s.hiddenSites, d.hostname) ||
+          (s.onlyKnown && !d.knownSite && !trusted)) { unmount(); return false; }
+    }
+    state.hideMenu = false;
     if (!state.data.title) return false;
 
     state.consent = state.settings.consent;
