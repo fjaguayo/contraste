@@ -1,5 +1,5 @@
 const api = typeof browser !== 'undefined' ? browser : chrome;
-const DEFAULTS = { autoShow: true, autoOpen: false, onlyKnown: false, apiKey: '', useGdelt: true, useWikipedia: true, trusted: '', blocked: '', hiddenSites: '', consent: null };
+const DEFAULTS = { autoShow: true, autoOpen: false, onlyKnown: false, apiKey: '', useGdelt: true, useWikipedia: true, trusted: '', blocked: '', hiddenSites: '', consent: null, localAi: null };
 const $ = (id) => document.getElementById(id);
 const t = (key, ...subs) => api.i18n.getMessage(key, subs.map(String)) || key;
 
@@ -9,12 +9,14 @@ document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el
 document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
 document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder) + '\nexample.com'; });
 
+let loaded = {};
 async function load() {
   const s = Object.assign({}, DEFAULTS, await api.storage.sync.get(Object.keys(DEFAULTS)));
+  loaded = s;
   for (const [k, v] of Object.entries(s)) {
     const el = $(k);
     if (!el) continue;
-    if (el.type === 'checkbox') el.checked = v === true || (k !== 'consent' && !!v);
+    if (el.type === 'checkbox') el.checked = v === true || (k !== 'consent' && k !== 'localAi' && !!v);
     else el.value = v;
   }
 }
@@ -30,6 +32,8 @@ async function save() {
     const el = $(k);
     s[k] = el.type === 'checkbox' ? el.checked : el.value.trim();
   }
+  // Sin tocar la casilla, la pregunta de la IA sigue pendiente (se ofrece en el panel).
+  if (!s.localAi && loaded.localAi === null) s.localAi = null;
   s.trusted = cleanList(s.trusted);
   s.blocked = cleanList(s.blocked);
   s.hiddenSites = cleanList(s.hiddenSites);

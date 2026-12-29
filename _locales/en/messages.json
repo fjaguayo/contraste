@@ -300,7 +300,7 @@
   "message": "Before you start"
  },
  "consent_text": {
-  "message": "To look for fact-checks and other coverage, Contraste sends the keywords of the headline you are reading (never the page address or its text) to Google Fact Check, GDELT and Wikipedia. There is no server of our own, no analytics and no ads."
+  "message": "To look for fact-checks and other coverage, Contraste sends keywords from the headline and from a few specific sentences of the story (never the page address or the full text) to Google Fact Check, GDELT and Wikipedia. No server of its own, no analytics, no ads."
  },
  "consent_yes": {
   "message": "OK"
@@ -345,7 +345,7 @@
   "message": "Step 2: permission to query external sources"
  },
  "opt_consent": {
-  "message": "Allow Contraste to send the headline's keywords to Google Fact Check, GDELT and Wikipedia (never the page address or its text)"
+  "message": "Allow Contraste to send keywords from the headline and a few sentences of the story to Google Fact Check, GDELT and Wikipedia (never the page address or its text)"
  },
  "opt_gdelt": {
   "message": "Check whether other outlets report the same (GDELT Project)"
@@ -387,7 +387,7 @@
   "message": "Privacy"
  },
  "opt_privacy_text": {
-  "message": "Contraste has no server of its own, no analytics and no ads. It only sends the headline's keywords to <a href=\"https://www.gdeltproject.org/\" target=\"_blank\" rel=\"noopener\">GDELT</a>, Wikipedia and Google Fact Check. It is not affiliated with any outlet or fact-checker. Details in <code>PRIVACIDAD.md</code> and <code>AVISO-LEGAL.md</code>, inside the extension folder."
+  "message": "Contraste has no server of its own, no analytics and no ads. It only sends keywords from the headline and a few sentences of the story to <a href=\"https://www.gdeltproject.org/\" target=\"_blank\" rel=\"noopener\">GDELT</a>, Wikipedia and Google Fact Check. It is not affiliated with any outlet or fact-checker. Details in <code>PRIVACIDAD.md</code> and <code>AVISO-LEGAL.md</code>, inside the extension folder."
  },
  "opt_about_title": {
   "message": "What the score means"
@@ -433,6 +433,108 @@
  },
  "opt_hidden": {
   "message": "Sites where you don’t want it to appear"
+ },
+ "grp_claims": {
+  "message": "Checked facts"
+ },
+ "cl_title": {
+  "message": "Fact check of the claims"
+ },
+ "cl_needs_consent": {
+  "message": "To check the figures and claims in this story, first allow lookups in external sources."
+ },
+ "cl_loading": {
+  "message": "Getting ready to check…"
+ },
+ "cl_none": {
+  "message": "We found no specific figures, dates or quotes to check in this story."
+ },
+ "cl_searching": {
+  "message": "Looking for data on each claim…"
+ },
+ "cl_ai_downloading": {
+  "message": "Chrome is downloading its AI: $1%. This only happens once."
+ },
+ "cl_ai_working": {
+  "message": "Comparing each claim with the data found…"
+ },
+ "cl_ai_offer_title": {
+  "message": "Check better with Chrome’s built-in AI"
+ },
+ "cl_ai_offer_text": {
+  "message": "Chrome includes an AI that runs inside your computer: it compares each claim with the data found and nothing leaves your device. It’s free, but Chrome has to download it once (a few GB) and needs at least 22 GB of free disk space. If you don’t turn it on, Contraste keeps working without it."
+ },
+ "cl_ai_offer_yes": {
+  "message": "Turn on and download"
+ },
+ "cl_ai_offer_no": {
+  "message": "Not now"
+ },
+ "cl_ai_use": {
+  "message": "Compare with Chrome’s AI"
+ },
+ "cl_v_supported": {
+  "message": "Confirmed"
+ },
+ "cl_v_contradicted": {
+  "message": "The data says otherwise"
+ },
+ "cl_v_misleading": {
+  "message": "Misleading or missing context"
+ },
+ "cl_v_unverifiable": {
+  "message": "Not checked"
+ },
+ "cl_v_pending": {
+  "message": "Searching…"
+ },
+ "cl_facts": {
+  "message": "What the data says:"
+ },
+ "cl_downgraded": {
+  "message": "The AI gave a verdict, but with no source to back it up, so we don’t accept it."
+ },
+ "cl_unverifiable_hint": {
+  "message": "We found no data that confirms or refutes it. That doesn’t mean it’s false."
+ },
+ "cl_sources": {
+  "message": "Sources:"
+ },
+ "cl_search_yourself": {
+  "message": "Search fact-checkers"
+ },
+ "cl_how_ai": {
+  "message": "Compared by Chrome’s AI on your device, using only the linked sources. It can be wrong: open the sources."
+ },
+ "cl_how_noai": {
+  "message": "Without AI: a verdict is only given when a fact-checker has already checked something very similar."
+ },
+ "cl_how_noai_device": {
+  "message": "This browser or device can’t use Chrome’s AI, so a verdict is only given when a fact-checker has already checked something very similar."
+ },
+ "cl_nokey": {
+  "message": "Your Google Fact Check key is missing: without it no fact-checks are searched."
+ },
+ "cl_ai_error": {
+  "message": "Chrome’s AI couldn’t finish ($1)."
+ },
+ "cl_fc_says": {
+  "message": "$1 rated this claim as \"$2\": \"$3\"."
+ },
+ "cl_f_contra": {
+  "message": "$1 claim(s) contradicted by the data"
+ },
+ "cl_f_mis": {
+  "message": "$1 misleading claim(s)"
+ },
+ "cl_f_sup": {
+  "message": "$1 claim(s) confirmed by sources"
+ },
+ "cl_f_none": {
+  "message": "No specific claim could be checked"
+ },
+ "opt_localai": {
+  "message": "Use Chrome’s on-device AI to compare claims with the data (free; Chrome downloads it the first time)"
  },
  "tr_title_only": {
   "message": "Only the headline could be analysed: author, date and links are not counted."

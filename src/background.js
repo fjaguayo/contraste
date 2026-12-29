@@ -25,7 +25,31 @@ async function lookup(msg) {
   return v;
 }
 
+// ---------- Pruebas para cada afirmación concreta ----------
+// La búsqueda en sí (C.claimEvidence) está en lookup.js. Aquí solo se guardan
+// los resultados un rato.
+
+async function evidence(msg) {
+  const { apiKey = '', useWikipedia = true, consent = null } = await api.storage.sync.get(['apiKey', 'useWikipedia', 'consent']);
+  if (consent !== true) return { skipped: 'noconsent' };
+  const claims = (msg.claims || []).slice(0, 5);
+  const results = [];
+  for (const c of claims) {
+    const ck = 'ev|' + c.query + '|' + msg.lang;
+    const hit = cache.get(ck);
+    if (hit && Date.now() - hit.t < CACHE_MS) { results.push(hit.v); continue; }
+    const v = await C.claimEvidence(c, msg.lang, { apiKey, useWikipedia });
+    if (!v.errors.length) cache.set(ck, { t: Date.now(), v });
+    results.push(v);
+  }
+  return { results };
+}
+
 api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg && msg.type === 'contraste:evidence') {
+    evidence(msg).then(sendResponse, (e) => sendResponse({ error: String(e) }));
+    return true;
+  }
   if (msg && msg.type === 'contraste:lookup') {
     lookup(msg).then(sendResponse, (e) => sendResponse({ error: String(e) }));
     return true; // respuesta asíncrona

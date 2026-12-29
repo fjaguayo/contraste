@@ -66,7 +66,7 @@
       else if (k === 'checked') el.checked = !!v;
       else el.setAttribute(k, v);
     }
-    for (const c of children.flat()) {
+    for (const c of children.flat(Infinity)) {
       if (c == null || c === false) continue;
       el.append(c instanceof Node ? c : document.createTextNode(String(c)));
     }
@@ -117,7 +117,7 @@
 
   // ---------- Estado ----------
 
-  const state = { view: 'home', data: null, result: null, lookup: null, loading: false, flagged: [], shown: 0, notes: [], url: '', pasteOpen: false };
+  const state = { view: 'home', data: null, result: null, lookup: null, loading: false, flagged: [], shown: 0, notes: [], url: '', pasteOpen: false, claims: null, extra: {} };
   let installPrompt = null;
   let runId = 0;
 
@@ -161,6 +161,8 @@
       userTrusted: !!(d.hostname && listHas(s.trusted, d.hostname)),
       userBlocked: !!(d.hostname && listHas(s.blocked, d.hostname)),
       partial: d.partial || null,
+      claims: state.claims && state.claims.phase === 'done' ? state.claims.list : null,
+      ...state.extra,
       ...extra
     });
   }
@@ -217,6 +219,8 @@
     state.notes = [];
     state.lookup = null;
     state.result = null;
+    state.claims = null;
+    state.extra = {};
     state.flagged = [];
     state.shown = 0;
     state.loading = true;
@@ -263,7 +267,61 @@
     state.flagged = C.flagSentences(data.title, data.paragraphs, []);
     state.loading = s.consent === true;
     render();
-    if (s.consent === true) await doLookup(my);
+    if (s.consent === true) await Promise.all([doLookup(my), checkClaims(my)]);
+  }
+
+  // Datos comprobados (claims.js): en el móvil no hay IA de Chrome, así que solo
+  // hay veredicto cuando un verificador ya comprobó algo muy parecido.
+  async function checkClaims(my) {
+    const s = getSettings();
+    if (s.consent !== true || !state.data) return;
+    const d = state.data;
+    const list = C.extractClaims(d.title, d.paragraphs, 5).map((c) => Object.assign(c, { verdict: 'pending', sources: [] }));
+    state.claims = { phase: list.length ? 'evidence' : 'done', list };
+    render();
+    if (!list.length) return;
+    const results = [];
+    for (const c of list) {
+      try { results.push(await C.claimEvidence(c, d.lang, { apiKey: s.apiKey, useWikipedia: s.useWikipedia })); }
+      catch (e) { results.push({ factChecks: [], wikipedia: [], errors: [String(e)] }); }
+    }
+    if (my !== runId) return;
+    state.claims.noKey = results.some((r) => r.noKey);
+    list.forEach((c, i) => {
+      c.evidence = C.evidenceList(results[i] || {});
+      Object.assign(c, C.judgeWithoutModel(c, c.evidence));
+    });
+    state.claims.phase = 'done';
+    if (state.result) state.result = score({});
+    render();
+  }
+
+  const VERDICT_CLASS = { supported: 'v-true', contradicted: 'v-false', misleading: 'v-mixed', unverifiable: 'v-none', pending: 'v-none' };
+
+  function claimsSection() {
+    const parts = [h('h3', {}, t('cl_title'))];
+    const cl = state.claims;
+    const box = () => h('section', { class: 'claims-sec' }, parts);
+    if (getSettings().consent !== true) { parts.push(h('p', { class: 'muted small' }, t('cl_needs_consent'))); return box(); }
+    if (!cl) { parts.push(h('p', { class: 'muted small' }, t('cl_loading'))); return box(); }
+    if (!cl.list.length) { parts.push(h('p', { class: 'muted small' }, t('cl_none'))); return box(); }
+    if (cl.phase === 'evidence') parts.push(h('p', { class: 'muted small' }, t('cl_searching')));
+    const ORDER = { contradicted: 0, misleading: 1, supported: 2, pending: 3, unverifiable: 4 };
+    const sorted = [...cl.list].sort((a, z) => (ORDER[a.verdict] ?? 5) - (ORDER[z.verdict] ?? 5));
+    parts.push(h('ol', { class: 'claims' }, sorted.map((c) => {
+      const q = encodeURIComponent(c.query || c.text);
+      return h('li', { class: `claim ${VERDICT_CLASS[c.verdict] || 'v-none'}` },
+        h('span', { class: 'badge' }, t('cl_v_' + c.verdict)),
+        h('blockquote', {}, c.text),
+        c.facts ? h('p', {}, h('strong', {}, t('cl_facts') + ' '), c.facts) : null,
+        c.verdict === 'unverifiable' ? h('p', { class: 'muted small' }, t('cl_unverifiable_hint')) : null,
+        c.sources && c.sources.length ? h('p', { class: 'small claim-sources' }, t('cl_sources') + ' ',
+          c.sources.map((src, i) => [i ? ' · ' : '', link(src.url, src.title)])) : null,
+        c.verdict === 'unverifiable' ? h('div', { class: 'claim-actions' },
+          link(`https://toolbox.google.com/factcheck/explorer/search/${q};hl=${UI_LANG}`, t('cl_search_yourself'))) : null);
+    })));
+    parts.push(h('p', { class: 'muted small' }, t('cl_how_noai'), cl.noKey ? [' ', t('cl_nokey')] : null));
+    return box();
   }
 
   async function doLookup(my) {
@@ -298,10 +356,11 @@
     state.lookup = res;
     state.loading = false;
     const co = res.corroboration;
-    state.result = score({
+    state.extra = {
       corroboration: co && typeof co.count === 'number' ? co : null,
       factChecks: fc && fc.items ? fc.items : null
-    });
+    };
+    state.result = score({});
     state.flagged = C.flagSentences(d.title, d.paragraphs, fc && fc.items ? fc.items : []);
     render();
   }
@@ -386,7 +445,7 @@
       const s = getSettings();
       s.consent = v;
       saveSettings(s);
-      if (v) doLookup(runId); else render();
+      if (v) { doLookup(runId); checkClaims(runId); } else render();
     };
     return h('div', { class: 'consent' },
       h('h3', {}, t('consent_title')),
@@ -503,6 +562,7 @@
         })()) : null,
       consent == null ? consentBox() : null,
       setup,
+      claimsSection(),
       h('section', {}, h('h3', {}, t('flagged_title')), flaggedSection),
       sources,
       h('details', {}, h('summary', {}, t('why_title')), factorList),

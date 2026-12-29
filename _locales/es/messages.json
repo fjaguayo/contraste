@@ -300,7 +300,7 @@
   "message": "Antes de empezar"
  },
  "consent_text": {
-  "message": "Para buscar verificaciones y otras coberturas, Contraste envía las palabras clave del titular que estás leyendo (nunca la dirección de la página ni el texto) a Google Fact Check, GDELT y Wikipedia. No hay servidor propio, ni analítica, ni publicidad."
+  "message": "Para buscar verificaciones y otras coberturas, Contraste envía palabras clave del titular y de algunas frases concretas de la noticia (nunca la dirección de la página ni el texto completo) a Google Fact Check, GDELT y Wikipedia. No hay servidor propio, ni analítica, ni publicidad."
  },
  "consent_yes": {
   "message": "De acuerdo"
@@ -345,7 +345,7 @@
   "message": "Paso 2: permiso para consultar fuentes externas"
  },
  "opt_consent": {
-  "message": "Permitir que Contraste envíe las palabras clave del titular a Google Fact Check, GDELT y Wikipedia (nunca la dirección de la página ni el texto)"
+  "message": "Permitir que Contraste envíe palabras clave del titular y de algunas frases de la noticia a Google Fact Check, GDELT y Wikipedia (nunca la dirección de la página ni el texto)"
  },
  "opt_gdelt": {
   "message": "Buscar si otros medios cuentan lo mismo (GDELT Project)"
@@ -387,7 +387,7 @@
   "message": "Privacidad"
  },
  "opt_privacy_text": {
-  "message": "Contraste no tiene servidor propio, ni analítica, ni publicidad. Solo envía las palabras clave del titular a <a href=\"https://www.gdeltproject.org/\" target=\"_blank\" rel=\"noopener\">GDELT</a>, Wikipedia y Google Fact Check. No está afiliada a ningún medio ni verificador. Detalles en <code>PRIVACIDAD.md</code> y <code>AVISO-LEGAL.md</code>, dentro de la carpeta de la extensión."
+  "message": "Contraste no tiene servidor propio, ni analítica, ni publicidad. Solo envía palabras clave del titular y de algunas frases de la noticia a <a href=\"https://www.gdeltproject.org/\" target=\"_blank\" rel=\"noopener\">GDELT</a>, Wikipedia y Google Fact Check. No está afiliada a ningún medio ni verificador. Detalles en <code>PRIVACIDAD.md</code> y <code>AVISO-LEGAL.md</code>, dentro de la carpeta de la extensión."
  },
  "opt_about_title": {
   "message": "Qué significa el porcentaje"
@@ -433,6 +433,108 @@
  },
  "opt_hidden": {
   "message": "Sitios donde no quieres que aparezca"
+ },
+ "grp_claims": {
+  "message": "Datos comprobados"
+ },
+ "cl_title": {
+  "message": "Datos comprobados"
+ },
+ "cl_needs_consent": {
+  "message": "Para comprobar las cifras y afirmaciones de la noticia, acepta antes la consulta a fuentes externas."
+ },
+ "cl_loading": {
+  "message": "Preparando la comprobación…"
+ },
+ "cl_none": {
+  "message": "No hemos encontrado cifras, fechas ni citas concretas que comprobar en esta noticia."
+ },
+ "cl_searching": {
+  "message": "Buscando datos sobre cada afirmación…"
+ },
+ "cl_ai_downloading": {
+  "message": "Chrome está descargando su IA: $1 %. Solo pasa la primera vez."
+ },
+ "cl_ai_working": {
+  "message": "Comparando cada afirmación con los datos encontrados…"
+ },
+ "cl_ai_offer_title": {
+  "message": "Comprobar mejor con la IA de Chrome"
+ },
+ "cl_ai_offer_text": {
+  "message": "Chrome trae una IA que funciona dentro de tu ordenador: compara cada afirmación con los datos encontrados y nada sale de tu equipo. Es gratis, pero Chrome tiene que descargarla una sola vez (unos GB) y pide al menos 22 GB libres en el disco. Si no la activas, Contraste sigue funcionando sin ella."
+ },
+ "cl_ai_offer_yes": {
+  "message": "Activar y descargar"
+ },
+ "cl_ai_offer_no": {
+  "message": "Ahora no"
+ },
+ "cl_ai_use": {
+  "message": "Comparar con la IA de Chrome"
+ },
+ "cl_v_supported": {
+  "message": "Confirmado"
+ },
+ "cl_v_contradicted": {
+  "message": "Los datos dicen otra cosa"
+ },
+ "cl_v_misleading": {
+  "message": "Engañoso o sin contexto"
+ },
+ "cl_v_unverifiable": {
+  "message": "Sin comprobar"
+ },
+ "cl_v_pending": {
+  "message": "Buscando…"
+ },
+ "cl_facts": {
+  "message": "Lo que dicen los datos:"
+ },
+ "cl_downgraded": {
+  "message": "La IA dio un veredicto, pero sin una fuente que lo respalde. Por eso no lo damos por bueno."
+ },
+ "cl_unverifiable_hint": {
+  "message": "No hemos encontrado datos que lo confirmen ni que lo desmientan. Eso no significa que sea falso."
+ },
+ "cl_sources": {
+  "message": "Fuentes:"
+ },
+ "cl_search_yourself": {
+  "message": "Buscarlo en verificadores"
+ },
+ "cl_how_ai": {
+  "message": "Comparado por la IA de Chrome en tu equipo, solo con las fuentes enlazadas. Puede equivocarse: abre las fuentes."
+ },
+ "cl_how_noai": {
+  "message": "Sin IA: solo se da un veredicto cuando un verificador ya ha comprobado algo muy parecido."
+ },
+ "cl_how_noai_device": {
+  "message": "Este navegador o equipo no puede usar la IA de Chrome, así que solo se da un veredicto cuando un verificador ya ha comprobado algo muy parecido."
+ },
+ "cl_nokey": {
+  "message": "Falta tu clave de Google Fact Check: sin ella no se buscan verificaciones."
+ },
+ "cl_ai_error": {
+  "message": "La IA de Chrome no ha podido terminar ($1)."
+ },
+ "cl_fc_says": {
+  "message": "$1 calificó como «$2» esta afirmación: «$3»."
+ },
+ "cl_f_contra": {
+  "message": "$1 afirmación(es) que los datos contradicen"
+ },
+ "cl_f_mis": {
+  "message": "$1 afirmación(es) engañosa(s) o sin contexto"
+ },
+ "cl_f_sup": {
+  "message": "$1 afirmación(es) confirmada(s) por fuentes"
+ },
+ "cl_f_none": {
+  "message": "No se ha podido comprobar ninguna afirmación concreta"
+ },
+ "opt_localai": {
+  "message": "Usar la IA de Chrome en mi equipo para comparar las afirmaciones con los datos (gratis; la primera vez Chrome la descarga)"
  },
  "tr_title_only": {
   "message": "Solo se ha podido analizar el titular: autor, fecha y enlaces no cuentan."

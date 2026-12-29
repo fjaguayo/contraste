@@ -24,7 +24,7 @@
       } else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
       else el.setAttribute(k, v);
     }
-    for (const c of children.flat()) {
+    for (const c of children.flat(Infinity)) {
       if (c == null || c === false) continue;
       el.append(c instanceof Node ? c : document.createTextNode(String(c)));
     }
@@ -34,7 +34,7 @@
   const link = (url, text) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, text);
 
   let host, shadow, anim = 0;
-  const state = { open: false, data: null, result: null, lookup: null, loading: false, flagged: [], shown: 0 };
+  const state = { open: false, data: null, result: null, lookup: null, loading: false, flagged: [], shown: 0, extra: {}, claims: null, nano: null };
   const SVGNS = 'http://www.w3.org/2000/svg';
   const RING_R = 54;
   const RING_C = 2 * Math.PI * RING_R;
@@ -190,7 +190,7 @@
         h('button', {
           class: `pill ${r.level}`,
           title: t('pill_title'),
-          onclick: () => { state.open = true; state.shown = 0; render(); }
+          onclick: () => { state.open = true; state.shown = 0; render(); checkClaims(); }
         },
         logo(26),
         h('span', { class: 'pct' }, `${r.score}%`),
@@ -296,6 +296,7 @@
       r.warnings.length ? h('div', { class: 'warnings' }, r.warnings.map((t) => h('p', {}, t))) : null,
       state.consent === null ? consentBox() : null,
       setup,
+      claimsSection(),
       h('section', {}, h('h3', {}, t('flagged_title')), flaggedSection),
       sources,
       h('details', {}, h('summary', {}, t('why_title')), factorList),
@@ -307,6 +308,157 @@
 
     shadow.append(panel);
     animateGauge(ringFg, num, verdict, r.score);
+  }
+
+  // ---------- Datos comprobados: cada afirmación contra fuentes reales ----------
+
+  const uiLang = () => ((api.i18n && api.i18n.getUILanguage && api.i18n.getUILanguage()) || 'es').slice(0, 2).toLowerCase();
+
+  function nanoOptions() {
+    const inLang = C.NANO_LANGS.includes(state.data.lang) ? state.data.lang : 'en';
+    return {
+      expectedInputs: [{ type: 'text', languages: [...new Set(['en', inLang])] }],
+      expectedOutputs: [{ type: 'text', languages: [uiLang()] }]
+    };
+  }
+
+  // ¿Puede este equipo usar la IA de Chrome? (no descarga nada)
+  async function nanoStatus() {
+    if (typeof globalThis.LanguageModel === 'undefined') return 'unavailable';
+    if (!C.NANO_LANGS.includes(uiLang())) return 'unavailable';
+    try { return await LanguageModel.availability(nanoOptions()); } catch { return 'unavailable'; }
+  }
+
+  async function checkClaims() {
+    if (state.consent !== true || state.claims) return;
+    const list = C.extractClaims(state.data.title, state.data.paragraphs, 5);
+    state.claims = { phase: list.length ? 'evidence' : 'done', list: list.map((c) => Object.assign(c, { verdict: 'pending', sources: [] })) };
+    state.nano = await nanoStatus();
+    render();
+    if (!list.length) return;
+    let res;
+    try {
+      res = await api.runtime.sendMessage({ type: 'contraste:evidence', lang: state.data.lang, claims: list.map((c) => ({ text: c.text, query: c.query })) });
+    } catch (e) { res = { error: String(e) }; }
+    const results = (res && res.results) || [];
+    state.claims.noKey = results.some((r) => r.noKey);
+    list.forEach((c, i) => {
+      c.evidence = C.evidenceList(results[i] || {});
+      Object.assign(c, C.judgeWithoutModel(c, c.evidence));
+    });
+    state.claims.phase = 'done';
+    state.result = score(state.extra);
+    render();
+    // Con la IA ya descargada (y permitida), se compara cada frase con sus pruebas.
+    if (state.nano === 'available' && state.settings.localAi !== false) judgeWithNano();
+  }
+
+  async function judgeWithNano(download) {
+    const cl = state.claims;
+    if (!cl || cl.phase !== 'done') return;
+    cl.phase = 'ai';
+    cl.progress = download ? 0 : null;
+    render();
+    let session;
+    try {
+      const opts = Object.assign(nanoOptions(), { initialPrompts: [{ role: 'system', content: C.nanoSystemPrompt() }] });
+      if (download) {
+        opts.monitor = (m) => m.addEventListener('downloadprogress', (e) => { cl.progress = e.loaded; render(); });
+      }
+      session = await LanguageModel.create(opts);
+      for (const c of cl.list) {
+        if (!c.evidence || !c.evidence.length) continue;
+        const one = await session.clone();
+        try {
+          const out = await one.prompt(C.nanoPrompt(c, c.evidence, uiLang()), { responseConstraint: C.NANO_SCHEMA });
+          const j = C.judgeFromModel(out, c.evidence);
+          // La IA no puede quitar una verificación publicada: si un verificador lo desmintió, se queda.
+          if (!(c.method === 'factcheck' && j.verdict === 'unverifiable')) Object.assign(c, j);
+        } finally { one.destroy && one.destroy(); }
+        render();
+      }
+      state.nano = 'available';
+    } catch (e) {
+      cl.aiError = String((e && e.message) || e).slice(0, 160);
+    } finally {
+      if (session && session.destroy) session.destroy();
+      cl.phase = 'done';
+      cl.usedAi = !cl.aiError;
+      state.result = score(state.extra);
+      render();
+    }
+  }
+
+  async function setLocalAi(v) {
+    state.settings.localAi = v;
+    // Primero la IA: Chrome solo deja empezar la descarga justo después del clic.
+    if (v) judgeWithNano(true); else render();
+    try { await api.storage.sync.set({ localAi: v }); } catch { /* nada */ }
+  }
+
+  const VERDICT_CLASS = { supported: 'v-true', contradicted: 'v-false', misleading: 'v-mixed', unverifiable: 'v-none', pending: 'v-none' };
+
+  function claimsSection() {
+    const parts = [h('h3', {}, t('cl_title'))];
+    const cl = state.claims;
+    if (state.consent !== true) {
+      parts.push(h('p', { class: 'muted small' }, t('cl_needs_consent')));
+      return h('section', { class: 'claims-sec' }, parts);
+    }
+    if (!cl) {
+      parts.push(h('p', { class: 'muted small' }, t('cl_loading')));
+      return h('section', { class: 'claims-sec' }, parts);
+    }
+    if (!cl.list.length) {
+      parts.push(h('p', { class: 'muted small' }, t('cl_none')));
+      return h('section', { class: 'claims-sec' }, parts);
+    }
+    if (cl.phase === 'evidence') parts.push(h('p', { class: 'muted small' }, t('cl_searching')));
+    if (cl.phase === 'ai') parts.push(h('p', { class: 'muted small' }, cl.progress != null && cl.progress < 1
+      ? t('cl_ai_downloading', Math.round(cl.progress * 100)) : t('cl_ai_working')));
+
+    // Ofrecer la IA de Chrome, sin descargar nada hasta que la persona lo acepte.
+    if (cl.phase === 'done' && !cl.usedAi && (state.nano === 'downloadable' || state.nano === 'downloading') && state.settings.localAi !== false) {
+      parts.push(h('div', { class: 'consent' },
+        h('strong', {}, t('cl_ai_offer_title')),
+        h('p', {}, t('cl_ai_offer_text')),
+        h('div', { class: 'consent-actions' },
+          h('button', { class: 'primary', onclick: () => setLocalAi(true) }, t('cl_ai_offer_yes')),
+          h('button', { class: 'secondary', onclick: () => setLocalAi(false) }, t('cl_ai_offer_no')))));
+    }
+    if (cl.phase === 'done' && !cl.usedAi && state.nano === 'available' && state.settings.localAi === false) {
+      parts.push(h('button', { class: 'secondary', onclick: () => setLocalAi(true) }, t('cl_ai_use')));
+    }
+
+    const ORDER = { contradicted: 0, misleading: 1, supported: 2, pending: 3, unverifiable: 4 };
+    const sorted = [...cl.list].sort((a, z) => (ORDER[a.verdict] ?? 5) - (ORDER[z.verdict] ?? 5));
+    parts.push(h('ol', { class: 'claims' }, sorted.map((c) => {
+      const q = encodeURIComponent(c.query || c.text);
+      return h('li', { class: `claim ${VERDICT_CLASS[c.verdict] || 'v-none'}` },
+        h('span', { class: 'badge' }, t('cl_v_' + c.verdict)),
+        h('blockquote', {}, c.text),
+        c.facts ? h('p', {}, h('strong', {}, t('cl_facts') + ' '), c.facts) : null,
+        c.verdict === 'unverifiable' ? h('p', { class: 'muted small' }, c.downgraded ? t('cl_downgraded') : t('cl_unverifiable_hint')) : null,
+        c.sources && c.sources.length ? h('p', { class: 'small claim-sources' }, t('cl_sources') + ' ',
+          c.sources.map((src, i) => [i ? ' · ' : '', link(src.url, src.title)])) : null,
+        h('div', { class: 'claim-actions' },
+          h('button', { class: 'link-btn', onclick: () => highlightClaim(c) }, t('see_in_page')),
+          c.verdict === 'unverifiable' ? link(`https://toolbox.google.com/factcheck/explorer/search/${q};hl=${uiLang()}`, t('cl_search_yourself')) : null));
+    })));
+
+    const how = cl.usedAi ? t('cl_how_ai') : state.nano === 'unavailable' ? t('cl_how_noai_device') : t('cl_how_noai');
+    parts.push(h('p', { class: 'muted small' }, how, cl.noKey ? [' ', t('cl_nokey')] : null, cl.aiError ? [' ', t('cl_ai_error', cl.aiError)] : null));
+    return h('section', { class: 'claims-sec' }, parts);
+  }
+
+  function highlightClaim(c) {
+    clearHighlights();
+    const el = c.para === -1 ? document.querySelector('article h1, h1') : state.data.paraEls[c.para];
+    if (!el) return;
+    const r = rangeFor(el, c.text);
+    if (r && globalThis.CSS && CSS.highlights && globalThis.Highlight) CSS.highlights.set('contraste-sospecha', new Highlight(r));
+    else el.classList.add('contraste-sospecha-parrafo');
+    el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
   }
 
   // Aviso de privacidad la primera vez (lo exigen las tiendas antes de enviar nada a terceros).
@@ -323,7 +475,7 @@
   async function setConsent(v) {
     state.consent = v;
     try { await api.storage.sync.set({ consent: v }); } catch { /* sin almacenamiento */ }
-    if (v) doLookup(); else render();
+    if (v) { checkClaims(); doLookup(); } else render();
   }
 
   // ---------- Flujo principal ----------
@@ -341,7 +493,7 @@
   }
 
   async function settings() {
-    const def = { autoShow: true, autoOpen: false, onlyKnown: false, trusted: '', blocked: '', hiddenSites: '', consent: null };
+    const def = { autoShow: true, autoOpen: false, onlyKnown: false, trusted: '', blocked: '', hiddenSites: '', consent: null, localAi: null };
     try { return Object.assign(def, await api.storage.sync.get(Object.keys(def))); } catch { return def; }
   }
 
@@ -361,6 +513,7 @@
       language: C.analyzeLanguage(d.title, d.text),
       userTrusted: !!listHas(s.trusted, d.hostname),
       userBlocked: !!listHas(s.blocked, d.hostname),
+      claims: state.claims && state.claims.phase === 'done' ? state.claims.list : null,
       ...extra
     });
   }
@@ -383,11 +536,16 @@
     state.open = state.open || !!state.settings.autoOpen || state.consent === null;
     state.loading = state.consent === true;
     state.lookup = null;
+    state.extra = {};
+    state.claims = null;
     state.result = score({});
     state.flagged = C.flagSentences(state.data.title, state.data.paragraphs, []);
     mount();
     render();
-    if (state.consent === true) await doLookup();
+    if (state.consent === true) {
+      if (state.open) checkClaims();
+      await doLookup();
+    }
     return true;
   }
 
@@ -416,10 +574,11 @@
     state.lookup = res;
     state.loading = false;
     const co = res.corroboration;
-    state.result = score({
+    state.extra = {
       corroboration: co && typeof co.count === 'number' ? co : null,
       factChecks: fc && fc.items ? fc.items : null
-    });
+    };
+    state.result = score(state.extra);
     state.flagged = C.flagSentences(state.data.title, state.data.paragraphs, fc && fc.items ? fc.items : []);
     render();
     return true;
@@ -431,6 +590,7 @@
         state.open = !state.open;
         state.shown = 0;
         render();
+        if (state.open) checkClaims();
       } else {
         state.open = true;
         run(true);

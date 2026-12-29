@@ -138,6 +138,46 @@
     return { corroboration, factChecks: fc, wikipedia: wiki };
   };
 
+  // ---------- Pruebas para cada afirmación concreta (claims.js) ----------
+
+  // Wikipedia: los primeros resultados de búsqueda con su resumen.
+  async function wikiEvidence(query, lang) {
+    const l = /^[a-z]{2}$/.test(lang || '') ? lang : 'es';
+    const data = await fetchJson(`https://${l}.wikipedia.org/w/rest.php/v1/search/page?q=${encodeURIComponent(query)}&limit=2`);
+    const out = [];
+    for (const p of (data.pages || []).slice(0, 2)) {
+      let extract = '';
+      try {
+        const sum = await fetchJson(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(p.key)}`);
+        extract = sum.extract || '';
+      } catch { /* sin resumen: usamos el fragmento de la búsqueda */ }
+      out.push({
+        title: p.title,
+        description: p.description || '',
+        excerpt: String(p.excerpt || '').replace(/<[^>]+>/g, ''),
+        extract: extract.slice(0, 700),
+        url: `https://${l}.wikipedia.org/wiki/${encodeURIComponent(p.key)}`
+      });
+    }
+    return out;
+  }
+
+  /** claim = { query }; opts = { apiKey, useWikipedia }. */
+  C.claimEvidence = async function (claim, lang, opts = {}) {
+    const { apiKey = '', useWikipedia = true } = opts;
+    const words = String(claim.query || '').split(/\s+/).filter(Boolean);
+    const [fc, wiki] = await Promise.all([
+      settled(factChecks(words, lang, apiKey)),
+      useWikipedia ? settled(wikiEvidence(words.slice(0, 4).join(' '), lang)) : []
+    ]);
+    return {
+      factChecks: (fc && fc.items) || [],
+      wikipedia: Array.isArray(wiki) ? wiki : [],
+      errors: [fc && fc.error, wiki && wiki.error].filter(Boolean),
+      noKey: !!(fc && fc.skipped === 'nokey')
+    };
+  };
+
   C.testFactCheckKey = async function (key) {
     const params = new URLSearchParams({ query: 'vacuna', pageSize: '1', key: key || '' });
     await fetchJson(`https://factchecktools.googleapis.com/v1alpha1/claims:search?${params}`);

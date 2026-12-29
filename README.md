@@ -60,7 +60,7 @@ Chrome puede mostrar de vez en cuando un aviso sobre extensiones en modo desarro
 
 ### 3. Aceptar el permiso de consulta
 
-Al instalarla se abre sola la página de opciones. Marca la casilla que permite enviar las palabras clave del titular a los servicios externos. Sin ese permiso no puede consultar nada fuera de tu navegador.
+Al instalarla se abre sola la página de opciones. Marca la casilla que permite enviar palabras clave del titular y de algunas frases de la noticia a los servicios externos. Sin ese permiso no puede consultar nada fuera de tu navegador.
 
 ![Página de opciones de Contraste](docs/img/opciones.png)
 
@@ -98,11 +98,26 @@ Descarga la nueva versión, reemplaza el contenido de la carpeta y pulsa el bot�
 Abajo a la derecha aparece una pastilla con el porcentaje. Al pulsarla se abre el panel, de arriba abajo:
 
 1. **El porcentaje en grande**, que sube animado de 0 hasta el resultado y cambia de color (rojo, ámbar, verde).
-2. **Frases que conviene revisar**: el texto de la noticia que muestra señales de estar alterado, resaltado, con la explicación de por qué (un verificador desmintió algo parecido, cita a "expertos" sin nombre, da cifras sin fuente, usa fórmulas de bulo…). El botón **Ver en la noticia** las marca en amarillo dentro de la propia página.
-3. **Fuentes de la información**: las verificaciones publicadas, otros medios que cuentan lo mismo, contexto de Wikipedia y enlaces para buscarlo tú.
-4. **El aviso sobre la fiabilidad de Contraste**, al final.
+2. **Datos comprobados**: hasta cinco afirmaciones concretas de la noticia, cada una con lo que dicen los datos y sus fuentes (ver más abajo).
+3. **Frases que conviene revisar**: el texto de la noticia que muestra señales de estar alterado, resaltado, con la explicación de por qué (un verificador desmintió algo parecido, cita a "expertos" sin nombre, da cifras sin fuente, usa fórmulas de bulo…). El botón **Ver en la noticia** las marca en amarillo dentro de la propia página.
+4. **Fuentes de la información**: las verificaciones publicadas, otros medios que cuentan lo mismo, contexto de Wikipedia y enlaces para buscarlo tú.
+5. **El aviso sobre la fiabilidad de Contraste**, al final.
 
 ![Panel con frases resaltadas](docs/img/panel.png)
+
+## Datos comprobados (nuevo en 0.4)
+
+Contraste saca de la noticia hasta cinco afirmaciones concretas (el titular, cifras, fechas, citas) y busca datos reales sobre cada una en verificadores (Google Fact Check) y Wikipedia. Para cada una muestra:
+
+- **Confirmado**, **Los datos dicen otra cosa** o **Engañoso o sin contexto**, siempre con al menos un enlace a la fuente que lo respalda.
+- **Sin comprobar** cuando no hay datos que lo confirmen ni lo desmientan. Eso no significa que sea falso.
+
+Hay dos niveles, los dos gratis:
+
+1. **Con la IA de Chrome** (Gemini Nano, en Chrome de escritorio con Windows, macOS, Linux o ChromeOS Plus). La IA funciona dentro de tu ordenador y compara cada afirmación con los datos encontrados. Solo puede señalar pruebas de la lista que le da Contraste, así que no puede inventar fuentes; y si da un veredicto sin prueba, Contraste lo descarta. La primera vez, el panel te ofrece activarla: Chrome descarga el modelo una sola vez (unos GB) y pide al menos 22 GB libres en disco, además de 16 GB de memoria o una gráfica de más de 4 GB. Nada se descarga sin que pulses **Activar y descargar**. Funciona con noticias y menús en español e inglés (también alemán, francés y japonés).
+2. **Sin IA** (móvil, otros navegadores, equipos modestos o portugués): solo hay veredicto cuando un verificador ya ha comprobado algo muy parecido. El resto sale como "Sin comprobar", con un enlace para buscarlo tú.
+
+Con noticias de última hora o temas muy locales, lo normal es que muchas afirmaciones salgan "Sin comprobar": todavía no hay datos publicados sobre ellas.
 
 ## Problemas frecuentes
 
@@ -130,7 +145,8 @@ Resumen (la política completa está en `PRIVACIDAD.md` y las condiciones de uso
 
 - No hay servidor propio ni analítica. Todo se calcula en tu navegador.
 - La primera vez pide permiso antes de consultar nada fuera. Si dices que no, solo hace el análisis local.
-- A los servicios externos solo se envían las palabras clave del titular, nunca la URL ni el texto de la página.
+- A los servicios externos solo se envían palabras clave del titular y de algunas frases concretas, nunca la URL ni el texto completo de la página.
+- La IA de Chrome, si la activas, funciona dentro de tu ordenador: no se le envía nada a nadie.
 - En la versión web, el enlace de la noticia pasa por el lector para poder descargarla (ver `PRIVACIDAD.md`).
 - Servicios que usa: [GDELT Project](https://www.gdeltproject.org/) (abierto), [Wikipedia](https://www.wikipedia.org/) y, si pones tu clave, [Google Fact Check Tools](https://developers.google.com/fact-check/tools/api).
 
@@ -141,6 +157,7 @@ manifest.json         Manifest V3, válido en Chrome y Firefox
 src/domains.js        Listas de medios, verificadores y sitios satíricos
 src/scoring.js        Cálculo del índice (funciones puras)
 src/detect.js         Decide si una página es una noticia (varias señales a la vez)
+src/claims.js         Afirmaciones concretas: extracción, pruebas y reglas del veredicto
 src/article.js        Lee la noticia: titular, texto, autor, fecha, enlaces (compartido con la web)
 src/lookup.js         Consultas a GDELT, Wikipedia y Google Fact Check (compartido con la web)
 src/content.js        Detecta la noticia y pinta el panel
