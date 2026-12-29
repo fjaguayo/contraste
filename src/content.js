@@ -159,7 +159,7 @@
   const link = (url, text) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, text);
 
   let host, shadow, anim = 0;
-  const state = { open: false, data: null, result: null, lookup: null, loading: false, flagged: [], shown: 0 };
+  const state = { open: false, data: null, result: null, lookup: null, loading: false, flagged: [], shown: 0, ai: null, aiAsk: false };
   const SVGNS = 'http://www.w3.org/2000/svg';
   const RING_R = 54;
   const RING_C = 2 * Math.PI * RING_R;
@@ -265,6 +265,24 @@
       ranges.forEach((r) => r.startContainer.parentElement && r.startContainer.parentElement.closest('p, h1, li, blockquote')?.classList.add('contraste-sospecha-parrafo'));
     }
     if (focusEl) focusEl.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+  }
+
+  // Marca en la página el párrafo donde aparece una afirmación comprobada por la IA.
+  function highlightClaim(claim) {
+    clearHighlights();
+    const els = state.data.paraEls;
+    let best = -1, bestScore = 0;
+    state.data.paragraphs.forEach((p, i) => {
+      const sc = p.text.includes(claim) ? 2 : C.overlap(claim, p.text);
+      if (sc > bestScore) { best = i; bestScore = sc; }
+    });
+    const el = best >= 0 && bestScore >= 0.3 ? els[best] : null;
+    if (!el) return false;
+    const r = rangeFor(el, claim);
+    if (r && globalThis.CSS && CSS.highlights && globalThis.Highlight) CSS.highlights.set('contraste-sospecha', new Highlight(r));
+    else el.classList.add('contraste-sospecha-parrafo');
+    el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+    return true;
   }
 
   // ---------- Animación del porcentaje ----------
@@ -446,6 +464,7 @@
       r.warnings.length ? h('div', { class: 'warnings' }, r.warnings.map((t) => h('p', {}, t))) : null,
       state.consent === null ? consentBox() : null,
       setup,
+      aiSection(),
       h('section', {}, h('h3', {}, t('flagged_title')), flaggedSection),
       sources,
       h('details', {}, h('summary', {}, t('why_title')), factorList),
@@ -457,6 +476,91 @@
 
     shadow.append(panel);
     animateGauge(ringFg, num, verdict, r.score);
+  }
+
+  // ---------- Comprobación de datos con IA ----------
+
+  const AI_ERRORS = { nokey: 'ai_err_nokey', quota: 'ai_err_quota', key: 'ai_err_key', billing: 'ai_err_billing', region: 'ai_err_region', timeout: 'ai_err_timeout' };
+
+  function aiSection() {
+    const s = state.settings || {};
+    const A = state.ai;
+    const parts = [h('h3', {}, t('ai_title'))];
+
+    if (!s.aiKey) {
+      parts.push(h('p', { class: 'muted small' }, t('ai_off'), ' ', h('a', { href: '#', onclick: openOptions }, t('ai_off_link'))));
+      return h('section', { class: 'ai' }, parts);
+    }
+    if (state.aiAsk) {
+      parts.push(h('div', { class: 'consent' },
+        h('p', {}, t('ai_consent_text')),
+        h('div', { class: 'consent-actions' },
+          h('button', { class: 'primary', onclick: async () => {
+            state.aiAsk = false;
+            try { await api.storage.sync.set({ aiConsent: true }); } catch { /* nada */ }
+            state.settings.aiConsent = true;
+            runAi();
+          } }, t('ai_consent_yes')),
+          h('button', { class: 'secondary', onclick: () => { state.aiAsk = false; render(); } }, t('hide_cancel')))));
+      return h('section', { class: 'ai' }, parts);
+    }
+    if (!A) {
+      parts.push(h('p', { class: 'muted small' }, t('ai_intro')),
+        h('button', { class: 'primary', onclick: () => runAi() }, t('ai_btn')));
+      return h('section', { class: 'ai' }, parts);
+    }
+    if (A.loading) {
+      parts.push(h('p', { class: 'muted ai-loading' }, t('ai_loading')));
+      return h('section', { class: 'ai' }, parts);
+    }
+    if (A.error || A.skipped) {
+      const code = A.error || A.skipped;
+      parts.push(h('p', { class: 'muted small' }, AI_ERRORS[code] ? t(AI_ERRORS[code]) : t('ai_err_other', code)),
+        h('button', { class: 'secondary', onclick: () => runAi() }, t('ai_retry')));
+      return h('section', { class: 'ai' }, parts);
+    }
+    if (!A.claims.length) {
+      parts.push(h('p', { class: 'muted small' }, t('ai_empty')));
+    } else {
+      parts.push(h('ol', { class: 'claims' }, A.claims.map((c) => h('li', { class: `claim v-${c.verdict}` },
+        h('span', { class: 'badge' }, t('ai_v_' + c.verdict)),
+        h('blockquote', {}, c.claim),
+        c.facts ? h('p', {}, h('strong', {}, t('ai_facts') + ' '), c.facts) : null,
+        c.downgraded ? h('p', { class: 'muted small' }, t('ai_downgraded')) : null,
+        c.sources.length ? h('p', { class: 'small claim-sources' }, t('ai_sources') + ' ',
+          c.sources.map((src, i) => [i ? ' · ' : '', link(src.url, src.title)])) : null,
+        h('button', { class: 'link-btn', onclick: (e) => { if (!highlightClaim(c.claim)) e.target.textContent = t('ai_not_found'); } }, t('see_in_page'))))));
+    }
+    if (A.searchEntryPoint) {
+      // Sugerencias de búsqueda de Google: su uso exige mostrarlas. Es HTML de Google sin scripts.
+      const sug = h('div', { class: 'ai-suggestions' });
+      sug.innerHTML = A.searchEntryPoint.replace(/<script[\s\S]*?<\/script>/gi, '');
+      parts.push(sug);
+    }
+    parts.push(h('p', { class: 'muted small' }, t('ai_disclaimer', A.model || 'Gemini')));
+    return h('section', { class: 'ai' }, parts);
+  }
+
+  async function runAi() {
+    if (!state.settings.aiConsent) { state.aiAsk = true; render(); return; }
+    state.ai = { loading: true };
+    render();
+    let res;
+    try {
+      res = await api.runtime.sendMessage({
+        type: 'contraste:ai',
+        title: state.data.title,
+        text: state.data.text,
+        url: location.href.split('#')[0],
+        publishedAt: state.data.publishedAt,
+        uiLang: (api.i18n && api.i18n.getUILanguage && api.i18n.getUILanguage()) || 'es'
+      });
+    } catch (e) {
+      res = { error: String(e) };
+    }
+    state.ai = res || { error: 'empty' };
+    if (state.ai.claims) state.result = score(lastExtra());
+    render();
   }
 
   // Aviso de privacidad la primera vez (lo exigen las tiendas antes de enviar nada a terceros).
@@ -491,7 +595,7 @@
   }
 
   async function settings() {
-    const def = { autoShow: true, autoOpen: false, onlyKnown: false, trusted: '', blocked: '', hiddenSites: '', consent: null };
+    const def = { autoShow: true, autoOpen: false, onlyKnown: false, trusted: '', blocked: '', hiddenSites: '', consent: null, aiKey: '', aiConsent: false, aiAuto: false };
     try { return Object.assign(def, await api.storage.sync.get(Object.keys(def))); } catch { return def; }
   }
 
@@ -511,6 +615,7 @@
       language: C.analyzeLanguage(d.title, d.text),
       userTrusted: !!listHas(s.trusted, d.hostname),
       userBlocked: !!listHas(s.blocked, d.hostname),
+      aiClaims: state.ai && state.ai.claims ? state.ai.claims : null,
       ...extra
     });
   }

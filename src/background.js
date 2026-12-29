@@ -3,6 +3,9 @@
 // las páginas) y guarda los resultados un rato en memoria.
 
 const api = typeof browser !== 'undefined' ? browser : chrome;
+// En Chrome el service worker carga aquí la lógica de la IA; en Firefox ya viene en background.scripts.
+if (!globalThis.ContrasteAI && typeof importScripts === 'function') importScripts('ai.js');
+const AI = globalThis.ContrasteAI;
 const cache = new Map();
 const CACHE_MS = 30 * 60 * 1000;
 let lastGdelt = 0;
@@ -136,7 +139,71 @@ async function lookup(msg) {
   return v;
 }
 
+// ---------- Comprobación de datos con IA (Gemini, clave del usuario) ----------
+
+const aiCache = new Map();
+
+async function postGemini(model, key, body, timeout = 60000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const res = await fetch(AI.ENDPOINT(model), {
+      method: 'POST',
+      signal: ctrl.signal,
+      credentials: 'omit',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body)
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const e = new Error((json.error && json.error.message) || `HTTP ${res.status}`);
+      e.status = res.status;
+      throw e;
+    }
+    return json;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function aiError(e) {
+  if (e && e.name === 'AbortError') return 'timeout';
+  if (e && e.status === 429) return 'quota';
+  if (e && (e.status === 400 || e.status === 401 || e.status === 403) && /key|api_key|permission|billing|location|region|country/i.test(e.message)) {
+    return /location|region|country/i.test(e.message) ? 'region' : /billing/i.test(e.message) ? 'billing' : 'key';
+  }
+  return String((e && e.message) || e).slice(0, 200);
+}
+
+async function aiCheck(msg) {
+  const { aiKey = '', aiModel = AI.MODEL, aiConsent = false } = await api.storage.sync.get(['aiKey', 'aiModel', 'aiConsent']);
+  if (!aiKey) return { skipped: 'nokey' };
+  if (aiConsent !== true) return { skipped: 'noconsent' };
+  const model = AI.MODELS.includes(aiModel) ? aiModel : AI.MODEL;
+  const cacheKey = model + '|' + msg.url + '|' + msg.uiLang;
+  const hit = aiCache.get(cacheKey);
+  if (hit && Date.now() - hit.t < CACHE_MS) return hit.v;
+  try {
+    const json = await postGemini(model, aiKey, AI.buildRequest(msg));
+    const v = Object.assign({ model }, AI.parseResponse(json));
+    aiCache.set(cacheKey, { t: Date.now(), v });
+    return v;
+  } catch (e) {
+    return { error: aiError(e) };
+  }
+}
+
 api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg && msg.type === 'contraste:ai') {
+    aiCheck(msg).then(sendResponse, (e) => sendResponse({ error: aiError(e) }));
+    return true;
+  }
+  if (msg && msg.type === 'contraste:testai') {
+    const model = AI.MODELS.includes(msg.model) ? msg.model : AI.MODEL;
+    postGemini(model, msg.key || '', { contents: [{ parts: [{ text: 'Reply with the word OK.' }] }], generationConfig: { maxOutputTokens: 5 } }, 20000)
+      .then(() => sendResponse({ ok: true }), (e) => sendResponse({ ok: false, error: aiError(e) }));
+    return true;
+  }
   if (msg && msg.type === 'contraste:lookup') {
     lookup(msg).then(sendResponse, (e) => sendResponse({ error: String(e) }));
     return true; // respuesta asíncrona
