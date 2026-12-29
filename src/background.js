@@ -136,7 +136,61 @@ async function lookup(msg) {
   return v;
 }
 
+// ---------- Pruebas para cada afirmación concreta ----------
+
+// Wikipedia: el primer resultado de búsqueda con su resumen.
+async function wikiEvidence(query, lang) {
+  const l = /^[a-z]{2}$/.test(lang || '') ? lang : 'es';
+  const data = await fetchJson(`https://${l}.wikipedia.org/w/rest.php/v1/search/page?q=${encodeURIComponent(query)}&limit=2`);
+  const out = [];
+  for (const p of (data.pages || []).slice(0, 2)) {
+    let extract = '';
+    try {
+      const sum = await fetchJson(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(p.key)}`);
+      extract = sum.extract || '';
+    } catch { /* sin resumen: usamos el fragmento de la búsqueda */ }
+    out.push({
+      title: p.title,
+      description: p.description || '',
+      excerpt: String(p.excerpt || '').replace(/<[^>]+>/g, ''),
+      extract: extract.slice(0, 700),
+      url: `https://${l}.wikipedia.org/wiki/${encodeURIComponent(p.key)}`
+    });
+  }
+  return out;
+}
+
+async function evidence(msg) {
+  const { apiKey = '', useWikipedia = true, consent = null } = await api.storage.sync.get(['apiKey', 'useWikipedia', 'consent']);
+  if (consent !== true) return { skipped: 'noconsent' };
+  const claims = (msg.claims || []).slice(0, 5);
+  const results = [];
+  for (const c of claims) {
+    const words = String(c.query || '').split(/\s+/).filter(Boolean);
+    const ck = 'ev|' + c.query + '|' + msg.lang;
+    const hit = cache.get(ck);
+    if (hit && Date.now() - hit.t < CACHE_MS) { results.push(hit.v); continue; }
+    const [fc, wiki] = await Promise.all([
+      settled(factChecks(words, msg.lang, apiKey)),
+      useWikipedia ? settled(wikiEvidence(words.slice(0, 4).join(' '), msg.lang)) : []
+    ]);
+    const v = {
+      factChecks: (fc && fc.items) || [],
+      wikipedia: Array.isArray(wiki) ? wiki : [],
+      errors: [fc && fc.error, wiki && wiki.error].filter(Boolean),
+      noKey: !!(fc && fc.skipped === 'nokey')
+    };
+    if (!v.errors.length) cache.set(ck, { t: Date.now(), v });
+    results.push(v);
+  }
+  return { results };
+}
+
 api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg && msg.type === 'contraste:evidence') {
+    evidence(msg).then(sendResponse, (e) => sendResponse({ error: String(e) }));
+    return true;
+  }
   if (msg && msg.type === 'contraste:lookup') {
     lookup(msg).then(sendResponse, (e) => sendResponse({ error: String(e) }));
     return true; // respuesta asíncrona

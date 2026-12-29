@@ -2,6 +2,7 @@ const assert = require('node:assert');
 require('../src/domains.js');
 require('../src/scoring.js');
 require('../src/detect.js');
+require('../src/claims.js');
 globalThis.Contraste.MESSAGES = require("./messages-es.json"); //globalThis.Contraste; C0.MESSAGES = require('./messages-es.json');
 const C = globalThis.Contraste;
 
@@ -158,4 +159,49 @@ t('detección: bulo sin metadatos pero con fórmulas de bulo sí se analiza', ()
 t('detección: misma web sin tono de bulo ni metadatos no', () => {
   const r = C.looksLikeNews({ hostname: 'miempresa.com', pathname: '/proceso', ldTypes: [], ogType: 'website', hasPublishedTime: false, hasAuthor: false, words: 900, hasArticleEl: true, suspicious: false });
   assert.ok(!r.isNews, JSON.stringify(r));
+});
+
+t('afirmaciones: elige cifras, fechas y citas, no opiniones', () => {
+  const paras = [
+    { text: 'El Consejo de Ministros ha aprobado este martes subir el salario mínimo a 1.184 euros al mes en 14 pagas. La medida afecta a 2,4 millones de trabajadores, según el Ministerio de Trabajo.' },
+    { text: 'Creo que podría ser una buena noticia para muchas familias, quizá la mejor del año.' },
+    { text: '"Es una subida justa y necesaria", dijo la ministra Yolanda Díaz en rueda de prensa.' }
+  ];
+  const cl = C.extractClaims('El Gobierno aprueba la subida del salario mínimo a 1.184 euros', paras, 5);
+  assert.ok(cl.length >= 2, JSON.stringify(cl));
+  assert.ok(cl.some((c) => /2,4 millones/.test(c.text)));
+  assert.ok(!cl.some((c) => /Creo que/.test(c.text)));
+  assert.ok(cl.every((c) => c.query.length > 0));
+});
+
+const evid = C.evidenceList({
+  factChecks: [{ text: 'El agua del grifo llevará flúor industrial desde enero', rating: 'Falso', url: 'https://maldita.es/bulo-fluor', publisher: 'Maldita.es', date: '2026-12-10' }],
+  wikipedia: [{ title: 'Fluoración del agua', extract: 'La fluoración del agua es la adición de flúor...', url: 'https://es.wikipedia.org/wiki/Fluoraci%C3%B3n_del_agua' }]
+});
+
+t('afirmaciones sin IA: solo hay veredicto si un verificador lo comprobó', () => {
+  const j = C.judgeWithoutModel({ text: 'CONFIRMADO: el agua del grifo llevará flúor industrial desde enero' }, evid);
+  assert.equal(j.verdict, 'contradicted');
+  assert.equal(j.sources[0].url, 'https://maldita.es/bulo-fluor');
+  const k = C.judgeWithoutModel({ text: 'El Real Madrid ganó la Liga en 2024 con 95 puntos' }, evid);
+  assert.equal(k.verdict, 'unverifiable');
+  assert.equal(k.sources.length, 0);
+});
+
+t('afirmaciones con IA: un veredicto sin prueba válida se queda en "sin comprobar"', () => {
+  assert.equal(C.judgeFromModel('{"verdict":"contradicted","evidence":[],"explanation":"Es falso"}', evid).verdict, 'unverifiable');
+  assert.equal(C.judgeFromModel('{"verdict":"contradicted","evidence":[7],"explanation":"Es falso"}', evid).verdict, 'unverifiable');
+  assert.equal(C.judgeFromModel('esto no es json', evid).verdict, 'unverifiable');
+  assert.equal(C.judgeFromModel('{"verdict":"inventado","evidence":[1],"explanation":"x"}', evid).verdict, 'unverifiable');
+  const ok = C.judgeFromModel('{"verdict":"contradicted","evidence":[1,1],"explanation":"Maldita lo desmintió: ver https://falso.com"}', evid);
+  assert.equal(ok.verdict, 'contradicted');
+  assert.equal(ok.sources.length, 1);
+  assert.equal(ok.sources[0].url, 'https://maldita.es/bulo-fluor');
+  assert.ok(!/falso\.com/.test(ok.facts), 'la IA no puede colar enlaces');
+});
+
+t('afirmaciones: pesan en el índice solo con fuente', () => {
+  const r1 = C.computeScore({ ...base, hostname: 'x.com', language: sober, claims: [{ verdict: 'contradicted', sources: [{ url: 'https://a' }] }] });
+  const r0 = C.computeScore({ ...base, hostname: 'x.com', language: sober, claims: [{ verdict: 'contradicted', sources: [] }] });
+  assert.ok(r1.score < r0.score - 10, r1.score + ' vs ' + r0.score);
 });

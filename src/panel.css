@@ -183,3 +183,20 @@ summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted
   a, .link-btn { color: #7FB0FF; }
   .secondary { color: #7FB0FF; box-shadow: inset 0 0 0 1px #3A4F78; }
 }
+
+/* Datos comprobados */
+.claims { display: flex; flex-direction: column; gap: 10px; }
+.claim { border: 1px solid var(--line); border-left-width: 4px; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.claim blockquote { margin: 6px 0; font-size: 14px; line-height: 1.5; }
+.claim p { margin: 4px 0; }
+.claim .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+.claim.v-false { border-left-color: var(--low); } .claim.v-false .badge { background: #FDECEA; color: var(--low); }
+.claim.v-mixed { border-left-color: var(--mid); } .claim.v-mixed .badge { background: #FFF3DE; color: var(--mid); }
+.claim.v-true { border-left-color: var(--high); } .claim.v-true .badge { background: #E7F5EC; color: var(--high); }
+.claim.v-none { border-left-color: #C9D1E0; }
+.claim-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.claim-actions a { font-size: 13px; font-weight: 600; }
+.claims-sec > .secondary { margin: 0 0 10px; }
+@media (prefers-color-scheme: dark) {
+  .claim.v-false .badge { background: #3A2220; } .claim.v-mixed .badge { background: #3A2E14; } .claim.v-true .badge { background: #1D3326; }
+}

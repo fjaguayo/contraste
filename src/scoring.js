@@ -284,6 +284,15 @@
       if (!relevant.length) add('grp_checks', 0, t('fc_none'));
     }
 
+    // 6. Afirmaciones concretas comprobadas (solo las que tienen fuente)
+    if (Array.isArray(s.claims) && C.claimsFactor) {
+      const cf = C.claimsFactor(s.claims);
+      if (cf.contra) add('grp_claims', -Math.min(30, 12 * cf.contra), t('cl_f_contra', cf.contra));
+      if (cf.mis) add('grp_claims', -Math.min(12, 6 * cf.mis), t('cl_f_mis', cf.mis));
+      if (cf.sup) add('grp_claims', Math.min(9, 3 * cf.sup), t('cl_f_sup', cf.sup));
+      if (!cf.contra && !cf.mis && !cf.sup) add('grp_claims', 0, t('cl_f_none'));
+    }
+
     factors.forEach((f) => (score += f.delta));
 
     // Nunca 0 ni 100: es un indicio, no una sentencia.
